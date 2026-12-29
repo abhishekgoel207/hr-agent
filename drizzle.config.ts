@@ -1,10 +1,10 @@
 import "./scripts/load-env";
 import { defineConfig } from "drizzle-kit";
-import { databaseUrl } from "./lib/db/connection";
+import { connectionUrl } from "./lib/postgres/address";
 
 export default defineConfig({
   dialect: "postgresql",
   schema: "./lib/db/schema/index.ts",
   out: "./drizzle",
-  dbCredentials: { url: databaseUrl() },
+  dbCredentials: { url: connectionUrl("DATABASE_URL") },
 });

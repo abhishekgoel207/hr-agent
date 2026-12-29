@@ -15,6 +15,7 @@ npm install
 Copy `.env.example` to `.env.local` and fill in the values:
 
 - `DATABASE_URL`: the external address of a Render Postgres database.
+- `CONTEXT_DATABASE_URL`: leave this empty. `npm run context:create` fills it in.
 - `APP_PASSWORD`: the shared password that opens the app. Make it long, and use only letters and numbers.
 - `COMPOSIO_API_KEY`: a project API key from [Composio](https://dashboard.composio.dev), the service that sends the app's email. It starts with `ak_`.
 - `COMPOSIO_USER_ID`: `hr-agent`. The app's connections are saved under this name in Composio.
@@ -40,6 +41,19 @@ npm run db:seed      # loads 10 made-up people, safe to run again
 ```
 
 To view and edit rows, run `npm run db:studio` and open https://local.drizzle.studio in Chrome. If the page can't connect, click the icon to the left of the web address and turn on "Apps on device".
+
+## Set up the knowledge database
+
+What the agent knows, such as company documents, lives in a second database named `hr_context`. It is on the same Postgres server, but shares no tables or queries with the records.
+
+```bash
+npm run context:create    # creates the database and saves its address in .env.local
+npm run context:migrate   # creates or updates its tables
+```
+
+Both are safe to run again. To view its rows, run `npm run context:studio` and open the address it prints. The migrate and studio commands stop if `CONTEXT_DATABASE_URL` and `DATABASE_URL` name the same database.
+
+After you change a table in `lib/context/schema`, make a migration with `npx drizzle-kit generate --config=drizzle.context.config.ts`.
 
 ## Connect the HR mailbox
 
@@ -102,13 +116,14 @@ The app runs on Render as a web service, in the same region as the database:
 | Start command | `npm run start` |
 | Health check path | `/api/health` |
 | `DATABASE_URL` | The database's internal address |
+| `CONTEXT_DATABASE_URL` | The same internal address, with the database name at the end changed to `hr_context` |
 | `APP_PASSWORD` | The shared password |
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
 | `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
 | `OPENROUTER_API_KEY`, `LLM_MODEL` | The same values as in `.env.local` |
 
-Render doesn't run migrations. If a change includes one, run `npm run db:migrate` on your computer before you deploy.
+Render doesn't run migrations. If a change includes one, run `npm run db:migrate` or `npm run context:migrate` on your computer before you deploy.
 
 ## Receive email
 

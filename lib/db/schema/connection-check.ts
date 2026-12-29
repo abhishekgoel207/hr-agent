@@ -1,5 +1,5 @@
 import { pgTable, text } from "drizzle-orm/pg-core";
-import { moment } from "./columns";
+import { moment } from "../../postgres/columns";
 
 /** Emails that Composio told us about, for the /checks page only. Temporary. Never holds a body. */
 export const connectionCheck = pgTable("connection_check", {

@@ -13,6 +13,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
+    "context:create": "tsx scripts/context-create.ts",
+    "context:migrate": "drizzle-kit migrate --config=drizzle.context.config.ts",
+    "context:studio": "drizzle-kit studio --config=drizzle.context.config.ts --port=4984",
     "composio:connect": "tsx scripts/composio-connect.ts",
     "composio:connect-drive": "tsx scripts/composio-connect-drive.ts",
     "composio:listen": "tsx scripts/composio-listen.ts"

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, date, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
-import { createdAt, id, notBlank, updatedAt } from "./columns";
+import { createdAt, id, notBlank, updatedAt } from "../../postgres/columns";
 
 export const employmentType = pgEnum("employment_type", [
   "full_time",

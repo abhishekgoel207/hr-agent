@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, date, pgEnum, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import { createdAt, money, notNegative, updatedAt } from "./columns";
+import { createdAt, money, notNegative, updatedAt } from "../../postgres/columns";
 import { employee } from "./employee";
 
 export const currency = pgEnum("currency", ["INR", "USD"]);

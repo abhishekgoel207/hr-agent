@@ -9,7 +9,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { createdAt, id, moment, notBlank, updatedAt } from "./columns";
+import { createdAt, id, moment, notBlank, updatedAt } from "../../postgres/columns";
 import { employee } from "./employee";
 import { manager } from "./manager";
 

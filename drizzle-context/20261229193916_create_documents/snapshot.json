@@ -1,0 +1,550 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e3fa5100-cead-4f2b-a757-8b77d3eeb64b",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_country"
+      ],
+      "writes": [
+        "s|enum|public.document_country",
+        "n|enum|public.document_country",
+        "e|enum|public.document_country",
+        "n|type|public.document_country"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_employment_type"
+      ],
+      "writes": [
+        "s|enum|public.document_employment_type",
+        "n|enum|public.document_employment_type",
+        "e|enum|public.document_employment_type",
+        "n|type|public.document_employment_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_kind"
+      ],
+      "writes": [
+        "s|enum|public.document_kind",
+        "n|enum|public.document_kind",
+        "e|enum|public.document_kind",
+        "n|type|public.document_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "index_status"
+      ],
+      "writes": [
+        "s|enum|public.index_status",
+        "n|enum|public.index_status",
+        "e|enum|public.index_status",
+        "n|type|public.index_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "document"
+      ],
+      "writes": [
+        "s|tbl|public.document",
+        "n|tbl|public.document",
+        "e|tbl|public.document",
+        "n|rel|public.document",
+        "n|type|public.document",
+        "n|rel|public.document_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.document_kind",
+        "n|enum|public.document_country",
+        "n|enum|public.document_employment_type",
+        "n|enum|public.index_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_chunk"
+      ],
+      "writes": [
+        "s|tbl|public.document_chunk",
+        "n|tbl|public.document_chunk",
+        "e|tbl|public.document_chunk",
+        "n|rel|public.document_chunk",
+        "n|type|public.document_chunk",
+        "n|rel|public.document_chunk_pkey",
+        "n|rel|public.document_chunk_document_id_chunk_no_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.document_country"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "document_chunk"
+      ],
+      "writes": [
+        "s|fk|public.document_chunk.document_chunk_document_id_document_id_fkey",
+        "n|fk|public.document_chunk.document_chunk_document_id_document_id_fkey",
+        "e|fk|public.document_chunk.document_chunk_document_id_document_id_fkey",
+        "n|con|public.document_chunk.document_chunk_document_id_document_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.document_chunk",
+        "n|sch|public",
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document_chunk.document_id",
+        "n|col|public.document.id",
+        "e|uniqueness|public.document.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "document",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "document_chunk",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "document_country",
+      "values": [
+        "IN",
+        "US",
+        "BOTH"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "document_employment_type",
+      "values": [
+        "full_time",
+        "contractor"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "document_kind",
+      "values": [
+        "policy",
+        "template"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "index_status",
+      "values": [
+        "not_needed",
+        "waiting",
+        "ready",
+        "failed"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "kind",
+      "type": "document_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "country",
+      "type": "document_country",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "employment_type",
+      "type": "document_employment_type",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "version_no",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "drive_file_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "index_status",
+      "type": "index_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "chunk_no",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "section_title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "content",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "country",
+      "type": "document_country",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "embedding",
+      "type": "vector(1536)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "embedding_model",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_chunk_document_id_document_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "document_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "document",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "document_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_chunk_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_chunk_document_id_chunk_no_unique",
+      "nameExplicit": true,
+      "columns": [
+        "document_id",
+        "chunk_no"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "document_title_not_blank",
+      "value": "\"title\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "document_drive_file_id_not_blank",
+      "value": "\"drive_file_id\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "document_version_no_from_1",
+      "value": "\"version_no\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "document",
+      "name": "document_employment_type_required_for_template",
+      "value": "\"kind\" <> 'template' or \"employment_type\" is not null",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_chunk_content_not_blank",
+      "value": "\"content\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "document_chunk",
+      "name": "document_chunk_embedding_model_not_blank",
+      "value": "\"embedding_model\" ~ '\\S'",
+      "entityType": "checks"
+    }
+  ]
+}

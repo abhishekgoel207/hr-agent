@@ -8,7 +8,7 @@ import {
   text,
   uuid,
 } from "drizzle-orm/pg-core";
-import { createdAt, id, moment, notBlank } from "./columns";
+import { createdAt, id, moment, notBlank } from "../../postgres/columns";
 import { employee } from "./employee";
 import { letter } from "./letter";
 import { manager } from "./manager";

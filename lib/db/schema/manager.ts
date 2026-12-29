@@ -1,5 +1,5 @@
 import { boolean, pgTable, text } from "drizzle-orm/pg-core";
-import { createdAt, id, notBlank, updatedAt } from "./columns";
+import { createdAt, id, notBlank, updatedAt } from "../../postgres/columns";
 
 export const manager = pgTable(
   "manager",
