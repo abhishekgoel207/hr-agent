@@ -1,5 +1,6 @@
 import "server-only";
 import { desc } from "drizzle-orm";
+import { databaseCode } from "../postgres/errors";
 import { getDb } from ".";
 import { connectionCheck } from "./schema";
 
@@ -33,10 +34,4 @@ export async function listReceivedEmails() {
     .from(connectionCheck)
     .orderBy(desc(connectionCheck.receivedAt))
     .limit(10);
-}
-
-/** The short code for a database problem, such as 42P01 for a missing table. */
-function databaseCode(error: unknown): string {
-  const { cause } = error as { cause?: { code?: string } };
-  return cause?.code ?? "no code";
 }

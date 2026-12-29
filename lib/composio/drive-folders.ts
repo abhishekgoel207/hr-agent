@@ -6,23 +6,29 @@ const FOLDER_TYPE = "application/vnd.google-apps.folder";
 /** The name of a hidden label that only this app can read. */
 const LABEL = "hrAgentFolder";
 
-/** A folder for letters. Its hidden label finds it again, even if someone renames it. */
-export type LetterFolder = { name: string; label: string };
+/** A folder that this app makes. Its hidden label finds it again, even if someone renames it. */
+export type AppFolder = { name: string; label: string };
 
-export const draftsFolder: LetterFolder = {
+export const draftsFolder: AppFolder = {
   name: "Offer letters - drafts",
   label: "drafts",
 };
 
-export const finalFolder: LetterFolder = {
+export const finalFolder: AppFolder = {
   name: "Offer letters - final",
   label: "final",
+};
+
+/** Holds the original of every document uploaded on the Knowledge page. */
+export const knowledgeFolder: AppFolder = {
+  name: "HR knowledge",
+  label: "knowledge",
 };
 
 /** Finds the folder that the app made earlier, or makes it. Returns its ID. */
 export async function getFolder(
   accountId: string,
-  folder: LetterFolder,
+  folder: AppFolder,
 ): Promise<{ id: string; isNew: boolean }> {
   const existingId = await findFolder(accountId, folder);
   if (existingId) return { id: existingId, isNew: false };
@@ -31,7 +37,7 @@ export async function getFolder(
 
 async function findFolder(
   accountId: string,
-  { label }: LetterFolder,
+  { label }: AppFolder,
 ): Promise<string | undefined> {
   const found = await callDrive(accountId, {
     method: "GET",
@@ -48,7 +54,7 @@ async function findFolder(
 
 async function createFolder(
   accountId: string,
-  { name, label }: LetterFolder,
+  { name, label }: AppFolder,
 ): Promise<string> {
   const folder = await callDrive(accountId, {
     method: "POST",

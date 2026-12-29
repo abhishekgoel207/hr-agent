@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# real documents, which never go to GitHub
+/samples/
+
 # vercel
 .vercel
 

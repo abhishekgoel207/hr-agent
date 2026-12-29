@@ -4,7 +4,8 @@ import {
   draftsFolder,
   finalFolder,
   getFolder,
-  type LetterFolder,
+  knowledgeFolder,
+  type AppFolder,
 } from "../lib/composio/drive-folders";
 import { plainReason, technicalNote } from "../lib/composio/errors";
 import { drive } from "../lib/composio/google-services";
@@ -14,7 +15,7 @@ import { saveSettings } from "./save-settings";
 import { shareFolders } from "./share-folders";
 import { stop } from "./stop";
 
-/** Connects the HR account's Drive, makes the two letter folders and shares them with the manager. */
+/** Connects the HR account's Drive, makes the app's folders and shares them with the manager. */
 async function main() {
   const missing = missingSettings([
     "COMPOSIO_API_KEY",
@@ -36,19 +37,20 @@ async function main() {
 
   const drafts = await prepareFolder(accountId, draftsFolder);
   const final = await prepareFolder(accountId, finalFolder);
-  saveSettings({
+  const knowledge = await prepareFolder(accountId, knowledgeFolder);
+  const settings = {
     COMPOSIO_DRIVE_ACCOUNT_ID: accountId,
     DRIVE_DRAFTS_FOLDER_ID: drafts.id,
     DRIVE_FINAL_FOLDER_ID: final.id,
-  });
-  console.log(
-    "Saved COMPOSIO_DRIVE_ACCOUNT_ID, DRIVE_DRAFTS_FOLDER_ID and DRIVE_FINAL_FOLDER_ID in .env.local.",
-  );
+    DRIVE_KNOWLEDGE_FOLDER_ID: knowledge.id,
+  };
+  saveSettings(settings);
+  console.log(`Saved in .env.local: ${Object.keys(settings).join(", ")}.`);
 
-  await shareFolders(accountId, [drafts, final]);
+  await shareFolders(accountId, [drafts, final, knowledge]);
 }
 
-async function prepareFolder(accountId: string, folder: LetterFolder) {
+async function prepareFolder(accountId: string, folder: AppFolder) {
   const { id, isNew } = await getFolder(accountId, folder);
   console.log(
     `Folder "${folder.name}": ${isNew ? "made just now" : "already there"}.`,

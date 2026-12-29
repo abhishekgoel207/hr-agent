@@ -51,3 +51,7 @@ export const document = pgTable(
     ),
   ],
 );
+
+export type DocumentKind = (typeof documentKind.enumValues)[number];
+export type DocumentCountry = (typeof documentCountry.enumValues)[number];
+export type IndexStatus = (typeof indexStatus.enumValues)[number];

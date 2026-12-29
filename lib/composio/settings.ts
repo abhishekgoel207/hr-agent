@@ -12,6 +12,7 @@ export type SettingName =
   | "COMPOSIO_DRIVE_ACCOUNT_ID"
   | "DRIVE_DRAFTS_FOLDER_ID"
   | "DRIVE_FINAL_FOLDER_ID"
+  | "DRIVE_KNOWLEDGE_FOLDER_ID"
   | "HR_MAILBOX_EMAIL"
   | "MANAGER_EMAIL"
   | "TEST_EMAIL";
@@ -41,6 +42,14 @@ export const letterSettings: SettingName[] = [
   "COMPOSIO_USER_ID",
   "COMPOSIO_DRIVE_ACCOUNT_ID",
   "DRIVE_DRAFTS_FOLDER_ID",
+];
+
+/** What the app needs to keep an uploaded document in Drive. */
+export const originalSettings: SettingName[] = [
+  "COMPOSIO_API_KEY",
+  "COMPOSIO_USER_ID",
+  "COMPOSIO_DRIVE_ACCOUNT_ID",
+  "DRIVE_KNOWLEDGE_FOLDER_ID",
 ];
 
 export function getSetting(name: SettingName): string {

@@ -1,11 +1,10 @@
 import "server-only";
 import { embed } from "ai";
 import { totalCost } from "./cost";
+import { EMBEDDING_MODEL } from "./embedding-model";
 import { plainReason, technicalNote } from "./errors";
 import { callRules, TIME_LIMIT_MS } from "./limits";
 import { openOpenRouter } from "./openrouter";
-
-const EMBEDDING_MODEL = "openai/text-embedding-3-small";
 
 export type EmbeddingResult =
   | { ok: true; embedding: number[]; cost: number | null }

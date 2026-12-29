@@ -4,30 +4,36 @@ import { drive } from "./google-services";
 import { readText } from "./read-text";
 
 const UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files";
-const GOOGLE_DOC = "application/vnd.google-apps.document";
-const PLAIN_TEXT = "text/plain; charset=UTF-8";
 
-export type NewDocument = { title: string; text: string; folderId: string };
-export type SavedDocument = { fileId: string; link: string };
+export type NewFile = {
+  name: string;
+  folderId: string;
+  content: string | Uint8Array<ArrayBuffer>;
+  /** What the content is, such as "text/plain". */
+  contentType: string;
+  /** What Drive keeps it as. The same type as the content keeps it unchanged. */
+  savedType: string;
+};
+export type SavedFile = { fileId: string; link: string };
 
 /**
- * Makes a Google Doc in two steps. Composio opens the upload, so it only sees
- * the title and the folder. The text then goes straight to Google, because
+ * Saves a file in two steps. Composio opens the upload, so it only sees the
+ * name and the folder. The content then goes straight to Google, because
  * Composio keeps a copy of what passes through it. One upload makes one file.
  */
-export async function uploadDocument(
+export async function uploadFile(
   accountId: string,
-  document: NewDocument,
+  file: NewFile,
   signal: AbortSignal,
-): Promise<SavedDocument> {
-  const address = await openUpload(accountId, document, signal);
-  return sendText(address, document.text, signal);
+): Promise<SavedFile> {
+  const address = await openUpload(accountId, file, signal);
+  return sendContent(address, file, signal);
 }
 
-/** Returns the address that the text must go to. Nothing is in Drive yet. */
+/** Returns the address that the content must go to. Nothing is in Drive yet. */
 async function openUpload(
   accountId: string,
-  { title, folderId }: NewDocument,
+  { name, folderId, contentType, savedType }: NewFile,
   signal: AbortSignal,
 ): Promise<string> {
   const { headers } = await callGoogle(
@@ -37,8 +43,8 @@ async function openUpload(
       method: "POST",
       url: UPLOAD_URL,
       query: { uploadType: "resumable", fields: "id,webViewLink" },
-      headers: { "X-Upload-Content-Type": PLAIN_TEXT },
-      body: { name: title, mimeType: GOOGLE_DOC, parents: [folderId] },
+      headers: { "X-Upload-Content-Type": contentType },
+      body: { name, mimeType: savedType, parents: [folderId] },
     },
     signal,
   );
@@ -49,15 +55,15 @@ async function openUpload(
   return address;
 }
 
-async function sendText(
+async function sendContent(
   address: string,
-  text: string,
+  { content, contentType }: NewFile,
   signal: AbortSignal,
-): Promise<SavedDocument> {
+): Promise<SavedFile> {
   const response = await fetch(address, {
     method: "PUT",
-    headers: { "Content-Type": PLAIN_TEXT },
-    body: text,
+    headers: { "Content-Type": contentType },
+    body: content,
     redirect: "error",
     signal,
   });

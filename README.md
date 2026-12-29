@@ -24,8 +24,8 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `TEST_EMAIL`: the address that test emails go to.
 - `APP_URL`: the app's address on Render, starting with `https://`. Only `npm run composio:listen` uses it.
 - `COMPOSIO_WEBHOOK_SECRET` and `COMPOSIO_TRIGGER_ID`: leave these empty. `npm run composio:listen` fills them in.
-- `MANAGER_EMAIL`: the Google account that can read the offer letters. Only `npm run composio:connect-drive` uses it.
-- `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID` and `DRIVE_FINAL_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
+- `MANAGER_EMAIL`: the Google account that can read the offer letters and the uploaded documents. Only `npm run composio:connect-drive` uses it.
+- `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` and `DRIVE_KNOWLEDGE_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
 - `OPENROUTER_API_KEY`: a key from [OpenRouter](https://openrouter.ai/settings/keys), the service that runs the AI models. Give it a small spending limit.
 - `LLM_MODEL`: the model that answers questions, by its OpenRouter name, such as `moonshotai/kimi-k3.1-pro`.
 
@@ -70,19 +70,19 @@ The command is safe to run again. If the right mailbox is already connected, it 
 
 ## Connect Google Drive
 
-The app saves offer letters in the HR account's Google Drive. Fill in `MANAGER_EMAIL` first, then run:
+The app saves offer letters and uploaded documents in the HR account's Google Drive. Fill in `MANAGER_EMAIL` first, then run:
 
 ```bash
 npm run composio:connect-drive
 ```
 
 1. Open the link it prints, sign in to Google as the HR account, and allow access. If Google asks how long to allow it, choose ongoing access.
-2. The command makes two folders, `Offer letters - drafts` and `Offer letters - final`. It writes their IDs and the connection's ID into `.env.local`.
-3. It shows the manager's address. Type `yes` to let that person read both folders, but not change them. Google sends them no email about it.
+2. The command makes three folders: `Offer letters - drafts`, `Offer letters - final` and `HR knowledge`. It writes their IDs and the connection's ID into `.env.local`.
+3. It shows the manager's address. Type `yes` to let that person read the folders, but not change them. Google sends them no email about it.
 
 The app can only reach files it made itself, and nothing else in that Drive. If you later use your own Google app instead of Composio's, that app can't reach these folders and letters.
 
-The text of a letter goes straight to Google. Composio only sees its title and folder.
+The content of a letter or document goes straight to Google. Composio only sees its name and folder.
 
 The command is safe to run again. It finds its folders even if you rename them, and tells you if anyone else has access. If the manager changes, update `MANAGER_EMAIL` and run it again. Then remove the previous manager with each folder's Share button in Google Drive.
 
@@ -106,6 +106,17 @@ If every page says the app is locked, `APP_PASSWORD` is missing.
 
 To check the connections, open http://localhost:3000/checks. "Send test email" checks Gmail, "Create test letter" checks Google Drive, and the three AI buttons check OpenRouter. Each press of an AI button costs a little. If a setting is missing, the page names it. This page isn't in the menu.
 
+## Upload documents
+
+On the Knowledge page, upload one Word file (.docx) at a time, up to 10 MB. The original goes to the `HR knowledge` folder in Google Drive.
+
+- A policy is split into sections at its headings, and each section is embedded so it can be searched by meaning. Use Word's own heading styles, because bold text alone doesn't count as a heading.
+- A template is only stored.
+- Uploading the same title, kind, country and employment type again adds a new version, after asking. The version in use stays in use until the new one is ready.
+- If an upload fails, or stays on "Waiting" because the app restarted, upload the file again.
+
+Keep local copies of real documents in a `samples` folder. Git ignores it.
+
 ## Put it online
 
 The app runs on Render as a web service, in the same region as the database:
@@ -120,7 +131,7 @@ The app runs on Render as a web service, in the same region as the database:
 | `APP_PASSWORD` | The shared password |
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
-| `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
+| `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
 | `OPENROUTER_API_KEY`, `LLM_MODEL` | The same values as in `.env.local` |
 
 Render doesn't run migrations. If a change includes one, run `npm run db:migrate` or `npm run context:migrate` on your computer before you deploy.
