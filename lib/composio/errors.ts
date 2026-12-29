@@ -1,11 +1,24 @@
-/** Gmail answered, but didn't do what it was asked. */
-export class GmailError extends Error {
+import type { GoogleService } from "./google-services";
+
+/** Google answered, but didn't do what it was asked. */
+export class GoogleError extends Error {
   readonly status: number;
 
-  constructor(status: number) {
-    super(`Gmail answered with status ${status}.`);
+  constructor(serviceName: string, status: number, data?: unknown) {
+    const code = googleCode(data);
+    super(
+      `${serviceName} answered with status ${status}${code ? ` (${code})` : ""}.`,
+    );
     this.status = status;
   }
+}
+
+/** Google's short code for a problem. Its longer message is left out, because it can repeat what was sent. */
+function googleCode(data: unknown): string | undefined {
+  const { error } = (data ?? {}) as {
+    error?: { errors?: { reason?: string }[] };
+  };
+  return error?.errors?.[0]?.reason;
 }
 
 /** True for a clear no, which means nothing was done. Anything else leaves it open. */
@@ -21,32 +34,36 @@ export function isTooManyRequests(error: unknown): boolean {
 }
 
 /** What went wrong, in words that make sense on a page. */
-export function plainReason(error: unknown): string {
+export function plainReason(error: unknown, service: GoogleService): string {
   const { status, code } = readCodes(error);
   if (!isClearNo(error)) return "No clear answer came back.";
   if (isTooManyRequests(error)) {
     return "There were too many requests. Wait a few minutes, then try again.";
   }
-  return error instanceof GmailError
-    ? gmailReason(error.status)
-    : composioReason(status, code);
+  return error instanceof GoogleError
+    ? googleReason(error.status, service)
+    : composioReason(service, status, code);
 }
 
-function gmailReason(status: number): string {
+function googleReason(status: number, service: GoogleService): string {
   if (status === 401 || status === 403) {
-    return "Gmail refused access to the mailbox. Connect it again with npm run composio:connect.";
+    return `${service.name} refused access. Connect it again with ${service.connectCommand}.`;
   }
-  return "Gmail didn't accept the email. Check the address it was going to.";
+  return service.notAccepted;
 }
 
-function composioReason(status?: number, code?: string): string {
+function composioReason(
+  service: GoogleService,
+  status?: number,
+  code?: string,
+): string {
   if (status === 401) {
     return "Composio didn't accept the app's key. Check COMPOSIO_API_KEY.";
   }
   if (status === 404 || code === "ExternalProxy_UserIdMismatch") {
-    return "Composio has no such mailbox for this app. Check COMPOSIO_GMAIL_ACCOUNT_ID and COMPOSIO_USER_ID.";
+    return `Composio has no such ${service.name} connection for this app. Check ${service.accountSetting} and COMPOSIO_USER_ID.`;
   }
-  return "Composio refused the request. Check the mailbox with npm run composio:connect.";
+  return `Composio refused the request. Check the connection with ${service.connectCommand}.`;
 }
 
 /**
@@ -55,7 +72,7 @@ function composioReason(status?: number, code?: string): string {
  */
 export function technicalNote(error: unknown): string {
   const { status, code = "" } = readCodes(error);
-  if (!status || error instanceof GmailError) return String(error);
+  if (!status || error instanceof GoogleError) return String(error);
   return `Composio answered with status ${status} ${code}`.trim();
 }
 

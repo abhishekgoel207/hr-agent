@@ -4,31 +4,35 @@ import {
   type ConnectionRequest,
 } from "@composio/core";
 import { createComposio } from "./client";
+import type { GoogleService } from "./google-services";
 import { getSetting } from "./settings";
 
 const APPROVAL_LIMIT_MS = 5 * 60_000;
 
-/** The IDs of the Gmail accounts that are connected for this app. */
-export async function listGmailAccounts(): Promise<string[]> {
+/** The IDs of the accounts that are connected to a service for this app. */
+export async function listAccounts({
+  toolkit,
+}: GoogleService): Promise<string[]> {
   const { items } = await createComposio().connectedAccounts.list({
     userIds: [getSetting("COMPOSIO_USER_ID")],
-    toolkitSlugs: ["gmail"],
+    toolkitSlugs: [toolkit],
     statuses: ["ACTIVE"],
   });
   return items.filter(({ isDisabled }) => !isDisabled).map(({ id }) => id);
 }
 
 /** Starts a new connection. It works once someone approves it at its link. */
-export async function startGmailConnection(
+export async function startConnection(
+  { toolkit }: GoogleService,
   setupId: string,
 ): Promise<ConnectionRequest> {
   const session = await createComposio().create(getSetting("COMPOSIO_USER_ID"), {
-    toolkits: ["gmail"],
-    authConfigs: { gmail: setupId },
+    toolkits: [toolkit],
+    authConfigs: { [toolkit]: setupId },
     manageConnections: false,
     sandbox: { enable: false },
   });
-  return session.authorize("gmail");
+  return session.authorize(toolkit);
 }
 
 /** Waits up to 5 minutes. False if nobody approved the link, or access was refused. */

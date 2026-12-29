@@ -1,11 +1,15 @@
-type SettingName =
+export type SettingName =
   | "APP_URL"
   | "COMPOSIO_API_KEY"
   | "COMPOSIO_USER_ID"
   | "COMPOSIO_GMAIL_ACCOUNT_ID"
   | "COMPOSIO_WEBHOOK_SECRET"
   | "COMPOSIO_TRIGGER_ID"
+  | "COMPOSIO_DRIVE_ACCOUNT_ID"
+  | "DRIVE_DRAFTS_FOLDER_ID"
+  | "DRIVE_FINAL_FOLDER_ID"
   | "HR_MAILBOX_EMAIL"
+  | "MANAGER_EMAIL"
   | "TEST_EMAIL";
 
 /** What the app needs to send the test email. */
@@ -25,6 +29,14 @@ export const receivingSettings: SettingName[] = [
   "HR_MAILBOX_EMAIL",
   "COMPOSIO_WEBHOOK_SECRET",
   "COMPOSIO_TRIGGER_ID",
+];
+
+/** What the app needs to create the test letter. */
+export const letterSettings: SettingName[] = [
+  "COMPOSIO_API_KEY",
+  "COMPOSIO_USER_ID",
+  "COMPOSIO_DRIVE_ACCOUNT_ID",
+  "DRIVE_DRAFTS_FOLDER_ID",
 ];
 
 /** Which of these settings have no value yet. */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmailCheck } from "@/components/email-check";
 import { EmptyMessage } from "@/components/empty-message";
+import { LetterCheck } from "@/components/letter-check";
 import { PageTitle } from "@/components/page-title";
 import { ReceivedEmails } from "@/components/received-emails";
 
@@ -17,6 +18,9 @@ export default function ChecksPage() {
       <div className="space-y-6">
         <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
           <EmailCheck />
+        </Suspense>
+        <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
+          <LetterCheck />
         </Suspense>
         <Suspense fallback={<EmptyMessage>Loading received emails…</EmptyMessage>}>
           <ReceivedEmails />

@@ -1,12 +1,13 @@
 import "./load-env";
-import { createInterface } from "node:readline/promises";
 import { plainReason, technicalNote } from "../lib/composio/errors";
 import { getGmailTrigger, type GmailTrigger } from "../lib/composio/gmail-trigger";
+import { gmail } from "../lib/composio/google-services";
 import { getSetting, missingSettings } from "../lib/composio/settings";
 import {
   findWebhookAddress,
   registerWebhook,
 } from "../lib/composio/webhook-address";
+import { askForYes } from "./ask";
 import { saveSettings } from "./save-settings";
 import { stop } from "./stop";
 
@@ -56,18 +57,13 @@ function webhookAddress(): string | null {
 }
 
 /** Asks first, because everything in the Composio project shares one webhook. */
-async function mayReplace(current: string, address: string): Promise<boolean> {
+function mayReplace(current: string, address: string): Promise<boolean> {
   console.log(`This Composio project already sends its events to:
   ${current}
 It can only have one address. If you replace it, that one stops getting events, and this one gets them:
   ${address}`);
 
-  const terminal = createInterface(process.stdin, process.stdout);
-  const answer = await terminal.question(
-    'Type "yes" to replace it, or press Enter to stop: ',
-  );
-  terminal.close();
-  return answer.trim().toLowerCase() === "yes";
+  return askForYes('Type "yes" to replace it, or press Enter to stop: ');
 }
 
 function describeTrigger({ isNew, minutesBetweenChecks }: GmailTrigger): string {
@@ -81,5 +77,5 @@ function describeTrigger({ isNew, minutesBetweenChecks }: GmailTrigger): string 
 }
 
 main().catch((error) =>
-  stop(`${plainReason(error)} (${technicalNote(error)})`),
+  stop(`${plainReason(error, gmail)} (${technicalNote(error)})`),
 );

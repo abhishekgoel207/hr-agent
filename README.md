@@ -23,6 +23,8 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `TEST_EMAIL`: the address that test emails go to.
 - `APP_URL`: the app's address on Render, starting with `https://`. Only `npm run composio:listen` uses it.
 - `COMPOSIO_WEBHOOK_SECRET` and `COMPOSIO_TRIGGER_ID`: leave these empty. `npm run composio:listen` fills them in.
+- `MANAGER_EMAIL`: the Google account that can read the offer letters. Only `npm run composio:connect-drive` uses it.
+- `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID` and `DRIVE_FINAL_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
 
 If a value contains a `#` or a space, put double quotes around it.
 
@@ -50,6 +52,24 @@ The app asks for full access to that one mailbox: read, send and delete. Composi
 
 The command is safe to run again. If the right mailbox is already connected, it changes nothing. If you connect a different mailbox, it tells you which one and turns that connection off.
 
+## Connect Google Drive
+
+The app saves offer letters in the HR account's Google Drive. Fill in `MANAGER_EMAIL` first, then run:
+
+```bash
+npm run composio:connect-drive
+```
+
+1. Open the link it prints, sign in to Google as the HR account, and allow access. If Google asks how long to allow it, choose ongoing access.
+2. The command makes two folders, `Offer letters - drafts` and `Offer letters - final`. It writes their IDs and the connection's ID into `.env.local`.
+3. It shows the manager's address. Type `yes` to let that person read both folders, but not change them. Google sends them no email about it.
+
+The app can only reach files it made itself, and nothing else in that Drive. If you later use your own Google app instead of Composio's, that app can't reach these folders and letters.
+
+The text of a letter goes straight to Google. Composio only sees its title and folder.
+
+The command is safe to run again. It finds its folders even if you rename them, and tells you if anyone else has access. If the manager changes, update `MANAGER_EMAIL` and run it again. Then remove the previous manager with each folder's Share button in Google Drive.
+
 ## Start
 
 ```bash
@@ -60,7 +80,7 @@ Then open http://localhost:3000. Type any username and the shared password. Pres
 
 If every page says the app is locked, `APP_PASSWORD` is missing.
 
-To check that sending works, open http://localhost:3000/checks and click "Send test email". If a setting is missing, the page names it. This page isn't in the menu.
+To check the connections, open http://localhost:3000/checks. "Send test email" checks Gmail, and "Create test letter" checks Google Drive. If a setting is missing, the page names it. This page isn't in the menu.
 
 ## Put it online
 
@@ -75,6 +95,7 @@ The app runs on Render as a web service, in the same region as the database:
 | `APP_PASSWORD` | The shared password |
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
+| `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
 
 Render doesn't run migrations. If a change includes one, run `npm run db:migrate` on your computer before you deploy.
 

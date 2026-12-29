@@ -2,6 +2,7 @@ import "server-only";
 import { packEmail, type Email } from "./email-message";
 import { isClearNo, plainReason, technicalNote } from "./errors";
 import { sendMessage } from "./gmail";
+import { gmail } from "./google-services";
 import { getSetting } from "./settings";
 
 export type SendResult =
@@ -23,7 +24,7 @@ export async function sendEmail(email: Email): Promise<SendResult> {
 }
 
 function failureReason(error: unknown): string {
-  const reason = plainReason(error);
+  const reason = plainReason(error, gmail);
   if (isClearNo(error)) return reason;
   return `${reason} The email may still have been sent, so check the HR mailbox's Sent folder before trying again.`;
 }

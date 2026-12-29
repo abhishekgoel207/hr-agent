@@ -2,7 +2,7 @@
 export function readText(data: unknown, field: string): string {
   const value = (data as Record<string, unknown> | null)?.[field];
   if (typeof value !== "string" || !value) {
-    throw new Error(`Gmail's data has no ${field}.`);
+    throw new Error(`The data has no ${field}.`);
   }
   return value;
 }
