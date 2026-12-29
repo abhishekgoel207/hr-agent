@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DocumentList } from "@/components/document-list";
 import { EmptyMessage } from "@/components/empty-message";
 import { PageTitle } from "@/components/page-title";
+import { SearchSection } from "@/components/search-section";
 import { UploadSection } from "@/components/upload-section";
 
 export const metadata: Metadata = {
@@ -22,6 +23,9 @@ export default function KnowledgePage() {
         </Suspense>
         <Suspense fallback={<EmptyMessage>Loading documents…</EmptyMessage>}>
           <DocumentList />
+        </Suspense>
+        <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
+          <SearchSection />
         </Suspense>
       </div>
     </>

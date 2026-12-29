@@ -117,6 +117,12 @@ On the Knowledge page, upload one Word file (.docx) at a time, up to 10 MB. The 
 
 Keep local copies of real documents in a `samples` folder. Git ignores it.
 
+## Search the policies
+
+Under "Try a question" on the Knowledge page, type a question and choose a country. The app finds the 20 closest sections of the policies in use for that country or for both. The LLM then keeps up to 5 that address the question, best first, or none. It doesn't write an answer.
+
+The question and those sections go to OpenRouter with zero data retention. Neither is logged. The limits, such as the minimum score, are in `lib/knowledge/search-rules.ts`.
+
 ## Put it online
 
 The app runs on Render as a web service, in the same region as the database:

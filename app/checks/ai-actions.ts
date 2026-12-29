@@ -10,7 +10,7 @@ import {
   toolInstructions,
   toolQuestion,
 } from "./ai-questions";
-import { findProblem } from "./find-problem";
+import { findProblem } from "@/lib/find-problem";
 
 /** Added to every result: the moment it ended, and how long it took. */
 type Timing = { time: string; seconds: number };

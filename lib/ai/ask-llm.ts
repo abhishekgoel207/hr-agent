@@ -15,6 +15,8 @@ type Question = {
   question: string;
   instructions?: string;
   tools?: ToolSet;
+  /** "low" is faster, for simple tasks. Without it, the model decides, and may think for long. */
+  thinking?: "low";
 };
 
 /** A tool that really ran, and what it gave the LLM. */
@@ -46,11 +48,17 @@ export async function askLlm(question: Question): Promise<LlmResult> {
   }
 }
 
-function generate(model: string, { question, instructions, tools }: Question) {
+function generate(
+  model: string,
+  { question, instructions, tools, thinking }: Question,
+) {
   return generateText({
     ...callRules,
     // Skips providers that would ignore a setting, such as the maximum length.
-    model: openOpenRouter()(model, { provider: { require_parameters: true } }),
+    model: openOpenRouter()(model, {
+      provider: { require_parameters: true },
+      ...(thinking && { reasoning: { effort: thinking } }),
+    }),
     instructions,
     prompt: question,
     tools,

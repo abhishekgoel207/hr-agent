@@ -10,7 +10,7 @@ import {
   letterSettings,
   sendingSettings,
 } from "@/lib/composio/settings";
-import { findProblem } from "./find-problem";
+import { findProblem } from "@/lib/find-problem";
 import { testLetter } from "./test-letter";
 
 export type TestEmailResult = SendResult & { time: string };
