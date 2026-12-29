@@ -14,6 +14,7 @@ import {
 } from "../lib/composio/gmail-connection";
 import { getGmailSetup } from "../lib/composio/gmail-setup";
 import { getSetting, missingSettings } from "../lib/composio/settings";
+import { stop } from "./stop";
 
 type Mailbox = { accountId: string; address: string };
 
@@ -107,11 +108,6 @@ That connection is now turned off, so nothing can use it.
 If you signed in to the wrong mailbox, run this again and choose the right one.
 If ${address} is the right one, correct HR_MAILBOX_EMAIL, then run this again.
 To take its access away completely, delete that connection in Composio's dashboard, with "Also revoke" selected.`);
-}
-
-function stop(message: string) {
-  console.error(message);
-  process.exitCode = 1;
 }
 
 main().catch((error) =>

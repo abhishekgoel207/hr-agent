@@ -1,13 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hasPassword, isPasswordSet } from "@/lib/shared-password";
 
+/** The only addresses that open without the password. They must match exactly. */
+const openAddresses = [
+  // Render opens this to check that the app is running.
+  "/api/health",
+  // Composio can't type a password. This address checks its signature instead.
+  "/api/webhooks/composio",
+];
+
 /**
  * Asks for one shared password before anything is shown. Next.js runs this on
  * every request. Real sign-in will replace this file.
  */
 export function proxy(request: NextRequest): Response {
-  // Render opens this address to check that the app is running.
-  if (request.nextUrl.pathname === "/api/health") return NextResponse.next();
+  if (openAddresses.includes(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
 
   if (!isPasswordSet()) {
     return new Response("This app is locked until its password is set.", {

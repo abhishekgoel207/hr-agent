@@ -1,18 +1,23 @@
 import { io } from "next/cache";
-import { getSetting, missingSettings } from "@/lib/composio/settings";
+import {
+  getSetting,
+  missingSettings,
+  sendingSettings,
+} from "@/lib/composio/settings";
+import { MissingSettings } from "./missing-settings";
 import { TestEmailButton } from "./test-email-button";
 
 /** The email test, or the names of the settings it still needs. */
 export async function EmailCheck() {
   // Waits for a real visit, so the settings come from the running app, not from when it was built.
   await io();
-  const missing = missingSettings();
+  const missing = missingSettings(sendingSettings);
 
   return (
     <section className="rounded-lg border border-gray-200 p-4 sm:p-6">
-      <h2 className="font-semibold">Email</h2>
+      <h2 className="font-semibold">Send a test email</h2>
       {missing.length > 0 ? (
-        <MissingSettings names={missing} />
+        <MissingSettings names={missing} purpose="send a test email" />
       ) : (
         <>
           <p className="mt-1 mb-4 text-gray-600">
@@ -26,20 +31,5 @@ export async function EmailCheck() {
         </>
       )}
     </section>
-  );
-}
-
-function MissingSettings({ names }: { names: string[] }) {
-  return (
-    <>
-      <p className="mt-1 text-gray-600">Add these settings to send a test email:</p>
-      <ul className="mt-2 list-disc pl-5">
-        {names.map((name) => (
-          <li key={name}>
-            <code className="text-sm">{name}</code>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }

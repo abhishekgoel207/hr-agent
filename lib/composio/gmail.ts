@@ -1,5 +1,6 @@
 import { createComposio } from "./client";
 import { GmailError } from "./errors";
+import { readText } from "./read-text";
 import { getSetting } from "./settings";
 
 const TIME_LIMIT_MS = 30_000;
@@ -63,12 +64,4 @@ function withTimeLimit<Reply>(
     signal.addEventListener("abort", () => reject(signal.reason));
   });
   return Promise.race([call(signal), timeIsUp]);
-}
-
-function readText(reply: unknown, field: string): string {
-  const value = (reply as Record<string, unknown> | null)?.[field];
-  if (typeof value !== "string" || !value) {
-    throw new Error(`Gmail's reply has no ${field}.`);
-  }
-  return value;
 }

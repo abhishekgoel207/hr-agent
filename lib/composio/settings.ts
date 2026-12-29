@@ -1,18 +1,34 @@
-/** Everything the app needs to send email through Composio. */
-const settingNames = [
+type SettingName =
+  | "APP_URL"
+  | "COMPOSIO_API_KEY"
+  | "COMPOSIO_USER_ID"
+  | "COMPOSIO_GMAIL_ACCOUNT_ID"
+  | "COMPOSIO_WEBHOOK_SECRET"
+  | "COMPOSIO_TRIGGER_ID"
+  | "HR_MAILBOX_EMAIL"
+  | "TEST_EMAIL";
+
+/** What the app needs to send the test email. */
+export const sendingSettings: SettingName[] = [
   "COMPOSIO_API_KEY",
   "COMPOSIO_USER_ID",
   "COMPOSIO_GMAIL_ACCOUNT_ID",
   "HR_MAILBOX_EMAIL",
   "TEST_EMAIL",
-] as const;
+];
 
-type SettingName = (typeof settingNames)[number];
+/** What the app needs to accept news of a received email. */
+export const receivingSettings: SettingName[] = [
+  "COMPOSIO_API_KEY",
+  "COMPOSIO_USER_ID",
+  "COMPOSIO_GMAIL_ACCOUNT_ID",
+  "HR_MAILBOX_EMAIL",
+  "COMPOSIO_WEBHOOK_SECRET",
+  "COMPOSIO_TRIGGER_ID",
+];
 
-/** Which settings have no value yet. Checks all of them unless given a shorter list. */
-export function missingSettings(
-  names: readonly SettingName[] = settingNames,
-): SettingName[] {
+/** Which of these settings have no value yet. */
+export function missingSettings(names: SettingName[]): SettingName[] {
   return names.filter((name) => !readSetting(name));
 }
 

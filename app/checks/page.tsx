@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmailCheck } from "@/components/email-check";
 import { EmptyMessage } from "@/components/empty-message";
 import { PageTitle } from "@/components/page-title";
+import { ReceivedEmails } from "@/components/received-emails";
 
 export const metadata: Metadata = {
   title: "Checks · HR Agent",
@@ -13,9 +14,14 @@ export default function ChecksPage() {
   return (
     <>
       <PageTitle title="Checks" description="Test the app's connections." />
-      <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
-        <EmailCheck />
-      </Suspense>
+      <div className="space-y-6">
+        <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
+          <EmailCheck />
+        </Suspense>
+        <Suspense fallback={<EmptyMessage>Loading received emails…</EmptyMessage>}>
+          <ReceivedEmails />
+        </Suspense>
+      </div>
     </>
   );
 }

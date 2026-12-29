@@ -2,7 +2,11 @@
 
 import { headers } from "next/headers";
 import { sendEmail, type SendResult } from "@/lib/composio/send-email";
-import { getSetting, missingSettings } from "@/lib/composio/settings";
+import {
+  getSetting,
+  missingSettings,
+  sendingSettings,
+} from "@/lib/composio/settings";
 import { hasPassword } from "@/lib/shared-password";
 
 export type TestEmailResult = SendResult & { time: string };
@@ -22,7 +26,7 @@ async function checkThenSend(): Promise<SendResult> {
     return { sent: false, reason: "Reload the page and enter the password." };
   }
 
-  const missing = missingSettings();
+  const missing = missingSettings(sendingSettings);
   if (missing.length > 0) {
     return { sent: false, reason: `Missing settings: ${missing.join(", ")}.` };
   }
