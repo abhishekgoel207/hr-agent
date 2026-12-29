@@ -55,7 +55,7 @@ function Result({ result }: { result: CheckResult }) {
           {new Date(result.time).toLocaleString()}
         </time>
       </p>
-      <p className="mt-2 break-words">{result.details}</p>
+      <div className="mt-2 break-words">{result.details}</div>
     </div>
   );
 }

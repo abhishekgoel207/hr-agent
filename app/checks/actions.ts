@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import {
   createDocument,
   type DocumentResult,
@@ -9,11 +8,9 @@ import { sendEmail, type SendResult } from "@/lib/composio/send-email";
 import {
   getSetting,
   letterSettings,
-  missingSettings,
   sendingSettings,
-  type SettingName,
 } from "@/lib/composio/settings";
-import { hasPassword } from "@/lib/shared-password";
+import { findProblem } from "./find-problem";
 import { testLetter } from "./test-letter";
 
 export type TestEmailResult = SendResult & { time: string };
@@ -53,15 +50,4 @@ async function checkThenCreate(): Promise<DocumentResult> {
     ...testLetter,
     folderId: getSetting("DRIVE_DRAFTS_FOLDER_ID"),
   });
-}
-
-/** Why a check can't run, or null when it can. */
-async function findProblem(needed: SettingName[]): Promise<string | null> {
-  // Next.js advises checking here too, and not relying on proxy.ts alone.
-  if (!hasPassword(await headers())) {
-    return "Reload the page and enter the password.";
-  }
-
-  const missing = missingSettings(needed);
-  return missing.length > 0 ? `Missing settings: ${missing.join(", ")}.` : null;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AiCheck } from "@/components/ai-check";
 import { EmailCheck } from "@/components/email-check";
 import { EmptyMessage } from "@/components/empty-message";
 import { LetterCheck } from "@/components/letter-check";
@@ -21,6 +22,9 @@ export default function ChecksPage() {
         </Suspense>
         <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
           <LetterCheck />
+        </Suspense>
+        <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
+          <AiCheck />
         </Suspense>
         <Suspense fallback={<EmptyMessage>Loading received emails…</EmptyMessage>}>
           <ReceivedEmails />

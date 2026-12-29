@@ -21,3 +21,8 @@ export async function listEmployees() {
     .from(employee)
     .orderBy(asc(employee.firstName), asc(employee.lastName));
 }
+
+/** How many employees there are. */
+export async function countEmployees(): Promise<number> {
+  return getDb().$count(employee);
+}

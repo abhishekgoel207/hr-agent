@@ -1,3 +1,7 @@
+import { requireSetting } from "../settings";
+
+export { missingSettings } from "../settings";
+
 export type SettingName =
   | "APP_URL"
   | "COMPOSIO_API_KEY"
@@ -39,21 +43,6 @@ export const letterSettings: SettingName[] = [
   "DRIVE_DRAFTS_FOLDER_ID",
 ];
 
-/** Which of these settings have no value yet. */
-export function missingSettings(names: SettingName[]): SettingName[] {
-  return names.filter((name) => !readSetting(name));
-}
-
 export function getSetting(name: SettingName): string {
-  const value = readSetting(name);
-  if (!value) {
-    throw new Error(
-      `${name} is missing. Add it to .env.local, or to the environment variables on Render.`,
-    );
-  }
-  return value;
-}
-
-function readSetting(name: SettingName): string | undefined {
-  return process.env[name]?.trim();
+  return requireSetting(name);
 }

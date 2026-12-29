@@ -25,6 +25,8 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `COMPOSIO_WEBHOOK_SECRET` and `COMPOSIO_TRIGGER_ID`: leave these empty. `npm run composio:listen` fills them in.
 - `MANAGER_EMAIL`: the Google account that can read the offer letters. Only `npm run composio:connect-drive` uses it.
 - `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID` and `DRIVE_FINAL_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
+- `OPENROUTER_API_KEY`: a key from [OpenRouter](https://openrouter.ai/settings/keys), the service that runs the AI models. Give it a small spending limit.
+- `LLM_MODEL`: the model that answers questions, by its OpenRouter name, such as `moonshotai/kimi-k3.1-pro`.
 
 If a value contains a `#` or a space, put double quotes around it.
 
@@ -70,6 +72,14 @@ The text of a letter goes straight to Google. Composio only sees its title and f
 
 The command is safe to run again. It finds its folders even if you rename them, and tells you if anyone else has access. If the manager changes, update `MANAGER_EMAIL` and run it again. Then remove the previous manager with each folder's Share button in Google Drive.
 
+## Set up the AI models
+
+In OpenRouter's [privacy settings](https://openrouter.ai/settings/privacy), require zero data retention for every group of models, and choose "ZDR only" wherever it offers to allow Safety Retention. This covers everything you do with that OpenRouter account.
+
+The app also asks for zero data retention on every request. On its own, that still allows Safety Retention providers, which may keep prompts to check for abuse. If no provider qualifies, the request fails. OpenRouter also scans for child abuse material, and may keep what it flags.
+
+The LLM must be able to use tools. Embeddings always use `openai/text-embedding-3-small`.
+
 ## Start
 
 ```bash
@@ -80,7 +90,7 @@ Then open http://localhost:3000. Type any username and the shared password. Pres
 
 If every page says the app is locked, `APP_PASSWORD` is missing.
 
-To check the connections, open http://localhost:3000/checks. "Send test email" checks Gmail, and "Create test letter" checks Google Drive. If a setting is missing, the page names it. This page isn't in the menu.
+To check the connections, open http://localhost:3000/checks. "Send test email" checks Gmail, "Create test letter" checks Google Drive, and the three AI buttons check OpenRouter. Each press of an AI button costs a little. If a setting is missing, the page names it. This page isn't in the menu.
 
 ## Put it online
 
@@ -96,6 +106,7 @@ The app runs on Render as a web service, in the same region as the database:
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
 | `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
+| `OPENROUTER_API_KEY`, `LLM_MODEL` | The same values as in `.env.local` |
 
 Render doesn't run migrations. If a change includes one, run `npm run db:migrate` on your computer before you deploy.
 
