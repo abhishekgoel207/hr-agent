@@ -4,15 +4,22 @@ An HR onboarding app, built in small parts.
 
 ## Install
 
-You need Node.js 22.12 or newer. In this folder, run:
+You need Node.js 26. In this folder, run:
 
 ```bash
 npm install
 ```
 
-## Set up the database
+## Add your settings
 
-Copy `.env.example` to `.env.local` and fill in `DATABASE_URL` with the external address of a Render Postgres database. Then run:
+Copy `.env.example` to `.env.local` and fill in both values:
+
+- `DATABASE_URL`: the external address of a Render Postgres database.
+- `APP_PASSWORD`: the shared password that opens the app. Make it long, and use only letters and numbers.
+
+Git ignores `.env.local`, so it stays on your computer.
+
+## Set up the database
 
 ```bash
 npm run db:migrate   # creates or updates the tables
@@ -27,4 +34,20 @@ To view and edit rows, run `npm run db:studio` and open https://local.drizzle.st
 npm run dev
 ```
 
-Then open http://localhost:3000. Press Ctrl+C in the terminal to stop the app.
+Then open http://localhost:3000. Type any username and the shared password. Press Ctrl+C in the terminal to stop the app.
+
+If every page says the app is locked, `APP_PASSWORD` is missing.
+
+## Put it online
+
+The app runs on Render as a web service, in the same region as the database:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm run start` |
+| Health check path | `/api/health` |
+| `DATABASE_URL` | The database's internal address |
+| `APP_PASSWORD` | The shared password |
+
+Render doesn't run migrations. If a change includes one, run `npm run db:migrate` on your computer before you deploy.
