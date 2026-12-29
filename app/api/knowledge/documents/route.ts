@@ -1,3 +1,4 @@
+import { sendEvent, sendEvents } from "@/lib/events/send";
 import { addDocument } from "@/lib/knowledge/add-document";
 import { uploadSettings } from "@/lib/knowledge/settings";
 import { readUploadDetails } from "@/lib/knowledge/upload-details";
@@ -42,46 +43,20 @@ export async function POST(request: Request): Promise<Response> {
       "This isn't a Word document (.docx). PDFs, older .doc files and files with a password can't be used.",
     );
   }
-  return stream((report) => addDocument(details, content, report));
+  return sendEvents<UploadEvent>(
+    (report) => addDocument(details, content, report),
+    describeFailure,
+  );
 }
 
 function refuse(status: number, reason: string): Response {
-  return new Response(toLine({ type: "failed", reason }), { status });
+  return sendEvent(status, { type: "failed", reason } satisfies UploadEvent);
 }
 
-/** Sends each event as soon as it happens. The work goes on even if the page is closed. */
-function stream(
-  work: (report: (event: UploadEvent) => void) => Promise<void>,
-): Response {
-  let isOpen = true;
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      const encoder = new TextEncoder();
-      const report = (event: UploadEvent) => {
-        if (isOpen) controller.enqueue(encoder.encode(toLine(event)));
-      };
-      // Not awaited: the stream only starts to flow once this function returns.
-      void work(report)
-        .catch((error) => {
-          process.stderr.write(`An upload failed (${databaseCode(error)}).\n`);
-          report({ type: "failed", reason: "The database didn't answer. Try again in a minute." });
-        })
-        .finally(() => {
-          if (isOpen) controller.close();
-        });
-    },
-    cancel() {
-      isOpen = false;
-    },
-  });
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/x-ndjson",
-      "Cache-Control": "no-store, no-transform",
-    },
-  });
-}
-
-function toLine(event: UploadEvent): string {
-  return `${JSON.stringify(event)}\n`;
+function describeFailure(error: unknown): UploadEvent {
+  process.stderr.write(`An upload failed (${databaseCode(error)}).\n`);
+  return {
+    type: "failed",
+    reason: "The database didn't answer. Try again in a minute.",
+  };
 }

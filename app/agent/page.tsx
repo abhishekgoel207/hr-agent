@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AgentSection } from "@/components/agent-section";
 import { EmptyMessage } from "@/components/empty-message";
 import { PageTitle } from "@/components/page-title";
 
@@ -11,9 +13,11 @@ export default function AgentPage() {
     <>
       <PageTitle
         title="Agent"
-        description="Start an onboarding and approve letters."
+        description="Start an onboarding, or continue one."
       />
-      <EmptyMessage>Nothing here yet</EmptyMessage>
+      <Suspense fallback={<EmptyMessage>Checking the settings…</EmptyMessage>}>
+        <AgentSection />
+      </Suspense>
     </>
   );
 }

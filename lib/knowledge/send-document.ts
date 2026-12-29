@@ -1,3 +1,4 @@
+import { readEvents } from "../events/read";
 import type { UploadDetails } from "./upload-details";
 import { DETAILS_HEADER, type UploadEvent } from "./upload-rules";
 
@@ -26,7 +27,7 @@ export async function sendDocument(
       },
       body: file,
     });
-    for await (const event of readEvents(response)) {
+    for await (const event of readEvents<UploadEvent>(response)) {
       if (event.type !== "step") return event;
       onStep(event.text);
     }
@@ -34,18 +35,4 @@ export async function sendDocument(
     // Covers losing the connection and an answer that didn't come from the app.
   }
   return noAnswer;
-}
-
-async function* readEvents(response: Response): AsyncGenerator<UploadEvent> {
-  const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
-  if (!reader) return;
-
-  let waiting = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) return;
-    const lines = (waiting + value).split("\n");
-    waiting = lines.pop() ?? "";
-    for (const line of lines) yield JSON.parse(line) as UploadEvent;
-  }
 }

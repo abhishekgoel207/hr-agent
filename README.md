@@ -117,6 +117,15 @@ On the Knowledge page, upload one Word file (.docx) at a time, up to 10 MB. The 
 
 Keep local copies of real documents in a `samples` folder. Git ignores it.
 
+## Talk to the agent
+
+On the Agent page, ask in plain words to onboard someone. The agent finds or creates the person's record, asks for what is missing and saves it. It can't write or send letters yet.
+
+- It works from `skills/hr-offer-management/SKILL.md`, which it reads on every request.
+- The rules that matter are in code, in `lib/agent`, and not only in its instructions. For example, only a draft can be changed, and pay is saved only after a reply has repeated it in full.
+- The chat isn't stored. After a refresh, write "Continue with" and the person's name.
+- Messages and records go to OpenRouter with zero data retention. Messages, names and pay are never logged.
+
 ## Search the policies
 
 Under "Try a question" on the Knowledge page, type a question and choose a country. The app finds the 20 closest sections of the policies in use for that country or for both. The LLM then keeps up to 5 that address the question, best first, or none. It doesn't write an answer.
