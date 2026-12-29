@@ -1,0 +1,1818 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "01620760-76fc-4a03-8881-a484f6931471",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "action_result"
+      ],
+      "writes": [
+        "s|enum|public.action_result",
+        "n|enum|public.action_result",
+        "e|enum|public.action_result",
+        "n|type|public.action_result"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "action_type"
+      ],
+      "writes": [
+        "s|enum|public.action_type",
+        "n|enum|public.action_type",
+        "e|enum|public.action_type",
+        "n|type|public.action_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "agent_event_kind"
+      ],
+      "writes": [
+        "s|enum|public.agent_event_kind",
+        "n|enum|public.agent_event_kind",
+        "e|enum|public.agent_event_kind",
+        "n|type|public.agent_event_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "country"
+      ],
+      "writes": [
+        "s|enum|public.country",
+        "n|enum|public.country",
+        "e|enum|public.country",
+        "n|type|public.country"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "employee_status"
+      ],
+      "writes": [
+        "s|enum|public.employee_status",
+        "n|enum|public.employee_status",
+        "e|enum|public.employee_status",
+        "n|type|public.employee_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "employment_type"
+      ],
+      "writes": [
+        "s|enum|public.employment_type",
+        "n|enum|public.employment_type",
+        "e|enum|public.employment_type",
+        "n|type|public.employment_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "approval_basis"
+      ],
+      "writes": [
+        "s|enum|public.approval_basis",
+        "n|enum|public.approval_basis",
+        "e|enum|public.approval_basis",
+        "n|type|public.approval_basis"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "letter_status"
+      ],
+      "writes": [
+        "s|enum|public.letter_status",
+        "n|enum|public.letter_status",
+        "e|enum|public.letter_status",
+        "n|type|public.letter_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "currency"
+      ],
+      "writes": [
+        "s|enum|public.currency",
+        "n|enum|public.currency",
+        "e|enum|public.currency",
+        "n|type|public.currency"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "engaged_through"
+      ],
+      "writes": [
+        "s|enum|public.engaged_through",
+        "n|enum|public.engaged_through",
+        "e|enum|public.engaged_through",
+        "n|type|public.engaged_through"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_event"
+      ],
+      "writes": [
+        "s|tbl|public.agent_event",
+        "n|tbl|public.agent_event",
+        "e|tbl|public.agent_event",
+        "n|rel|public.agent_event",
+        "n|type|public.agent_event",
+        "n|rel|public.agent_event_pkey",
+        "n|rel|public.agent_event_message_ref_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.agent_event_kind",
+        "n|enum|public.action_type",
+        "n|enum|public.action_result"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "employee"
+      ],
+      "writes": [
+        "s|tbl|public.employee",
+        "n|tbl|public.employee",
+        "e|tbl|public.employee",
+        "n|rel|public.employee",
+        "n|type|public.employee",
+        "n|rel|public.employee_pkey",
+        "n|rel|public.employee_email_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.employment_type",
+        "n|enum|public.country",
+        "n|enum|public.employee_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "letter"
+      ],
+      "writes": [
+        "s|tbl|public.letter",
+        "n|tbl|public.letter",
+        "e|tbl|public.letter",
+        "n|rel|public.letter",
+        "n|type|public.letter",
+        "n|rel|public.letter_pkey",
+        "n|rel|public.letter_employee_id_version_no_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.letter_status",
+        "n|enum|public.approval_basis"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "manager"
+      ],
+      "writes": [
+        "s|tbl|public.manager",
+        "n|tbl|public.manager",
+        "e|tbl|public.manager",
+        "n|rel|public.manager",
+        "n|type|public.manager",
+        "n|rel|public.manager_pkey",
+        "n|rel|public.manager_email_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "contractor_detail"
+      ],
+      "writes": [
+        "s|tbl|public.contractor_detail",
+        "n|tbl|public.contractor_detail",
+        "e|tbl|public.contractor_detail",
+        "n|rel|public.contractor_detail",
+        "n|type|public.contractor_detail",
+        "n|rel|public.contractor_detail_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.currency",
+        "n|enum|public.engaged_through"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "full_time_detail"
+      ],
+      "writes": [
+        "s|tbl|public.full_time_detail",
+        "n|tbl|public.full_time_detail",
+        "e|tbl|public.full_time_detail",
+        "n|rel|public.full_time_detail",
+        "n|type|public.full_time_detail",
+        "n|rel|public.full_time_detail_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.currency"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_event"
+      ],
+      "writes": [
+        "s|fk|public.agent_event.agent_event_employee_id_employee_id_fkey",
+        "n|fk|public.agent_event.agent_event_employee_id_employee_id_fkey",
+        "e|fk|public.agent_event.agent_event_employee_id_employee_id_fkey",
+        "n|con|public.agent_event.agent_event_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_event",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.agent_event.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_event"
+      ],
+      "writes": [
+        "s|fk|public.agent_event.agent_event_letter_id_letter_id_fkey",
+        "n|fk|public.agent_event.agent_event_letter_id_letter_id_fkey",
+        "e|fk|public.agent_event.agent_event_letter_id_letter_id_fkey",
+        "n|con|public.agent_event.agent_event_letter_id_letter_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_event",
+        "n|sch|public",
+        "n|tbl|public.letter",
+        "n|sch|public",
+        "n|col|public.agent_event.letter_id",
+        "n|col|public.letter.id",
+        "e|uniqueness|public.letter.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "agent_event"
+      ],
+      "writes": [
+        "s|fk|public.agent_event.agent_event_action_by_manager_id_manager_id_fkey",
+        "n|fk|public.agent_event.agent_event_action_by_manager_id_manager_id_fkey",
+        "e|fk|public.agent_event.agent_event_action_by_manager_id_manager_id_fkey",
+        "n|con|public.agent_event.agent_event_action_by_manager_id_manager_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.agent_event",
+        "n|sch|public",
+        "n|tbl|public.manager",
+        "n|sch|public",
+        "n|col|public.agent_event.action_by_manager_id",
+        "n|col|public.manager.id",
+        "e|uniqueness|public.manager.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "letter"
+      ],
+      "writes": [
+        "s|fk|public.letter.letter_employee_id_employee_id_fkey",
+        "n|fk|public.letter.letter_employee_id_employee_id_fkey",
+        "e|fk|public.letter.letter_employee_id_employee_id_fkey",
+        "n|con|public.letter.letter_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.letter.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "letter"
+      ],
+      "writes": [
+        "s|fk|public.letter.letter_approved_by_manager_id_manager_id_fkey",
+        "n|fk|public.letter.letter_approved_by_manager_id_manager_id_fkey",
+        "e|fk|public.letter.letter_approved_by_manager_id_manager_id_fkey",
+        "n|con|public.letter.letter_approved_by_manager_id_manager_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public",
+        "n|tbl|public.manager",
+        "n|sch|public",
+        "n|col|public.letter.approved_by_manager_id",
+        "n|col|public.manager.id",
+        "e|uniqueness|public.manager.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "contractor_detail"
+      ],
+      "writes": [
+        "s|fk|public.contractor_detail.contractor_detail_employee_id_employee_id_fkey",
+        "n|fk|public.contractor_detail.contractor_detail_employee_id_employee_id_fkey",
+        "e|fk|public.contractor_detail.contractor_detail_employee_id_employee_id_fkey",
+        "n|con|public.contractor_detail.contractor_detail_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.contractor_detail",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.contractor_detail.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "full_time_detail"
+      ],
+      "writes": [
+        "s|fk|public.full_time_detail.full_time_detail_employee_id_employee_id_fkey",
+        "n|fk|public.full_time_detail.full_time_detail_employee_id_employee_id_fkey",
+        "e|fk|public.full_time_detail.full_time_detail_employee_id_employee_id_fkey",
+        "n|con|public.full_time_detail.full_time_detail_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.full_time_detail",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.full_time_detail.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "agent_event",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "employee",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "letter",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "manager",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "contractor_detail",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "full_time_detail",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "action_result",
+      "values": [
+        "approved",
+        "changes_requested",
+        "declined",
+        "more_time",
+        "withdraw",
+        "done"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "action_type",
+      "values": [
+        "approve_letter",
+        "approve_change",
+        "deadline_choice",
+        "approve_withdrawal",
+        "approve_memory",
+        "fix_problem"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "agent_event_kind",
+      "values": [
+        "started",
+        "letter_drafted",
+        "letter_sent",
+        "candidate_reply",
+        "decision",
+        "reminder",
+        "status_change",
+        "problem"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "country",
+      "values": [
+        "IN",
+        "US"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "employee_status",
+      "values": [
+        "draft",
+        "pending_approval",
+        "offered",
+        "change_requested",
+        "accepted",
+        "declined",
+        "withdrawn",
+        "active",
+        "notice_period",
+        "exited"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "employment_type",
+      "values": [
+        "full_time",
+        "contractor"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "approval_basis",
+      "values": [
+        "manager",
+        "existing_policy"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "letter_status",
+      "values": [
+        "draft",
+        "waiting_approval",
+        "approved",
+        "sent",
+        "replaced",
+        "accepted"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "currency",
+      "values": [
+        "INR",
+        "USD"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "engaged_through",
+      "values": [
+        "independent",
+        "parent_company"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "employee_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "letter_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "occurred_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "kind",
+      "type": "agent_event_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "summary",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "decision",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "context_used",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_needed",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_type",
+      "type": "action_type",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_result",
+      "type": "action_result",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_comment",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_by_manager_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "action_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "message_ref",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "trace_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "first_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "last_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "designation",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employment_type",
+      "type": "employment_type",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "country",
+      "type": "country",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "state_region",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "start_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "end_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "status",
+      "type": "employee_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'draft'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "employee_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "version_no",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "status",
+      "type": "letter_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'draft'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "terms",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "template_used",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "change_summary",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "drive_draft_file_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "drive_final_file_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "approval_basis",
+      "type": "approval_basis",
+      "typeSchema": "public",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "approved_by_manager_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "approved_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "sent_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "accepted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "full_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "password_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "employee_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "hourly_rate",
+      "type": "numeric(14,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "currency",
+      "type": "currency",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "engaged_through",
+      "type": "engaged_through",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "parent_company_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "contract_end_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "employee_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "annual_salary",
+      "type": "numeric(14,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "currency",
+      "type": "currency",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_employee_id_employee_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "employee_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employee",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_letter_id_letter_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "letter_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "letter",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_action_by_manager_id_manager_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "action_by_manager_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "manager",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_employee_id_employee_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "employee_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employee",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_approved_by_manager_id_manager_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "approved_by_manager_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "manager",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "contractor_detail_employee_id_employee_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "employee_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employee",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "full_time_detail_employee_id_employee_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "employee_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "employee",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "manager_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "contractor_detail_pkey",
+      "columns": [
+        "employee_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "full_time_detail_pkey",
+      "columns": [
+        "employee_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_employee_id_version_no_unique",
+      "nameExplicit": true,
+      "columns": [
+        "employee_id",
+        "version_no"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_message_ref_key",
+      "nameExplicit": false,
+      "columns": [
+        "message_ref"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_email_key",
+      "nameExplicit": false,
+      "columns": [
+        "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "manager_email_key",
+      "nameExplicit": false,
+      "columns": [
+        "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_summary_not_blank",
+      "value": "\"summary\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "agent_event",
+      "name": "agent_event_action_type_required",
+      "value": "not \"action_needed\" or \"action_type\" is not null",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_first_name_not_blank",
+      "value": "\"first_name\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_last_name_not_blank",
+      "value": "\"last_name\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_email_not_blank",
+      "value": "\"email\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "employee",
+      "name": "employee_email_required_unless_draft",
+      "value": "\"status\" = 'draft' or \"email\" is not null",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_drive_draft_file_id_not_blank",
+      "value": "\"drive_draft_file_id\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "letter",
+      "name": "letter_approved_by_manager_id_required",
+      "value": "\"approval_basis\" is distinct from 'manager' or \"approved_by_manager_id\" is not null",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "manager_full_name_not_blank",
+      "value": "\"full_name\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "manager_email_not_blank",
+      "value": "\"email\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "manager",
+      "name": "manager_password_hash_not_blank",
+      "value": "\"password_hash\" ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "contractor_detail_hourly_rate_not_negative",
+      "value": "\"hourly_rate\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "contractor_detail",
+      "name": "contractor_detail_parent_company_name_required",
+      "value": "\"engaged_through\" <> 'parent_company' or coalesce(\"parent_company_name\", '') ~ '\\S'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "full_time_detail",
+      "name": "full_time_detail_annual_salary_not_negative",
+      "value": "\"annual_salary\" >= 0",
+      "entityType": "checks"
+    }
+  ]
+}
