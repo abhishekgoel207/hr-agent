@@ -1,6 +1,8 @@
 import "./load-env";
-import { db } from "../lib/db";
+import { getDb } from "../lib/db";
 import { contractorDetail, employee, fullTimeDetail } from "../lib/db/schema";
+
+const db = getDb();
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type NewEmployee = typeof employee.$inferInsert;

@@ -6,8 +6,10 @@ export const employmentType = pgEnum("employment_type", [
   "full_time",
   "contractor",
 ]);
+export type EmploymentType = (typeof employmentType.enumValues)[number];
 
 export const country = pgEnum("country", ["IN", "US"]);
+export type Country = (typeof country.enumValues)[number];
 
 export const employeeStatus = pgEnum("employee_status", [
   "draft",
@@ -21,6 +23,7 @@ export const employeeStatus = pgEnum("employee_status", [
   "notice_period",
   "exited",
 ]);
+export type EmployeeStatus = (typeof employeeStatus.enumValues)[number];
 
 export const employee = pgTable(
   "employee",
