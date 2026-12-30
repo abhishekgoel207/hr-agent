@@ -1,0 +1,338 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5ab98285-b481-489c-9065-5ff6a4ed6ec8",
+  "prevIds": [
+    "e3fa5100-cead-4f2b-a757-8b77d3eeb64b"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "document"
+      ],
+      "writes": [
+        "s|ck|public.document.document_employment_type_required_for_template",
+        "n|ck|public.document.document_employment_type_required_for_template",
+        "e|ck|public.document.document_employment_type_required_for_template",
+        "n|con|public.document.document_employment_type_required_for_template"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "e|col|public.document.kind",
+        "e|col|public.document.employment_type"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "letter_type"
+      ],
+      "writes": [
+        "s|col|public.document.letter_type",
+        "n|col|public.document.letter_type",
+        "e|col|public.document.letter_type"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "state"
+      ],
+      "writes": [
+        "s|col|public.document.state",
+        "n|col|public.document.state",
+        "e|col|public.document.state"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "use_when"
+      ],
+      "writes": [
+        "s|col|public.document.use_when",
+        "n|col|public.document.use_when",
+        "e|col|public.document.use_when"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "details_needed"
+      ],
+      "writes": [
+        "s|col|public.document.details_needed",
+        "n|col|public.document.details_needed",
+        "e|col|public.document.details_needed"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "unsure_reason"
+      ],
+      "writes": [
+        "s|col|public.document.unsure_reason",
+        "n|col|public.document.unsure_reason",
+        "e|col|public.document.unsure_reason"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "understood_fingerprint"
+      ],
+      "writes": [
+        "s|col|public.document.understood_fingerprint",
+        "n|col|public.document.understood_fingerprint",
+        "e|col|public.document.understood_fingerprint"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "document",
+        "confirmed_at"
+      ],
+      "writes": [
+        "s|col|public.document.confirmed_at",
+        "n|col|public.document.confirmed_at",
+        "e|col|public.document.confirmed_at"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "document"
+      ],
+      "writes": [
+        "s|ck|public.document.document_template_confirmed_before_use",
+        "n|ck|public.document.document_template_confirmed_before_use",
+        "e|ck|public.document.document_template_confirmed_before_use",
+        "n|con|public.document.document_template_confirmed_before_use"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.kind",
+        "n|col|public.document.is_active",
+        "n|col|public.document.confirmed_at"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "document"
+      ],
+      "writes": [
+        "s|ck|public.document.document_template_understood_before_confirmed",
+        "n|ck|public.document.document_template_understood_before_confirmed",
+        "e|ck|public.document.document_template_understood_before_confirmed",
+        "n|con|public.document.document_template_understood_before_confirmed"
+      ],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.confirmed_at",
+        "n|col|public.document.letter_type",
+        "n|col|public.document.use_when",
+        "n|col|public.document.understood_fingerprint"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "letter_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "use_when",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "details_needed",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "unsure_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "understood_fingerprint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "confirmed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "document_template_confirmed_before_use",
+        "value": "\"kind\" <> 'template' or not \"is_active\" or \"confirmed_at\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "document",
+        "name": "document_template_understood_before_confirmed",
+        "value": "\"confirmed_at\" is null or (\"letter_type\" is not null and \"use_when\" is not null and \"understood_fingerprint\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"document\",\"document_employment_type_required_for_template\"]"
+    }
+  ]
+}

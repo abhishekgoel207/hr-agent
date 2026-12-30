@@ -9,6 +9,9 @@ export async function* readEvents<Event>(response: Response): AsyncGenerator<Eve
     if (done) return;
     const lines = (waiting + value).split("\n");
     waiting = lines.pop() ?? "";
-    for (const line of lines) yield JSON.parse(line) as Event;
+    for (const line of lines) {
+      // The server sends an empty line now and then to keep the connection open.
+      if (line) yield JSON.parse(line) as Event;
+    }
   }
 }

@@ -2,7 +2,7 @@ import type { IndexStatus } from "@/lib/context/schema";
 import { ColorLabel, type LabelColor } from "./color-label";
 
 const labels: Record<IndexStatus, { text: string; color: LabelColor }> = {
-  not_needed: { text: "Not needed", color: "gray" },
+  not_needed: { text: "Ready", color: "green" },
   waiting: { text: "Waiting", color: "amber" },
   ready: { text: "Ready", color: "green" },
   failed: { text: "Failed", color: "red" },

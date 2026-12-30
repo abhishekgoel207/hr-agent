@@ -13,10 +13,21 @@ export const DETAILS_HEADER = "X-Document-Details";
 
 export const MAX_TITLE_LENGTH = 200;
 
+/** Turns "time_off-policy.docx" into "time off-policy". */
+export function titleFrom(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_\s]+/g, " ")
+    .trim()
+    .slice(0, MAX_TITLE_LENGTH);
+}
+
 /** What the server reports while it works, one per line. */
 export type UploadEvent =
   | { type: "step"; text: string }
   /** The document is already here. Nothing was saved, and the page must ask first. */
   | { type: "confirm"; latestVersion: number }
   | { type: "done"; versionNo: number }
+  /** A template that waits for the manager's "Looks right". */
+  | { type: "added" }
   | { type: "failed"; reason: string };

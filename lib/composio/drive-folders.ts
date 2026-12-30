@@ -25,6 +25,12 @@ export const knowledgeFolder: AppFolder = {
   label: "knowledge",
 };
 
+/** Holds the letter templates, which the manager edits here in Drive. */
+export const templatesFolder: AppFolder = {
+  name: "Joining letter templates",
+  label: "templates",
+};
+
 /** Finds the folder that the app made earlier, or makes it. Returns its ID. */
 export async function getFolder(
   accountId: string,

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { getContextDb } from ".";
 import { document, documentChunk } from "./schema";
 
@@ -14,7 +14,7 @@ export type DocumentIdentity = Pick<
 /** One row of the list on the Knowledge page. */
 export type DocumentRow = Awaited<ReturnType<typeof listDocuments>>[number];
 
-/** Every version of every document, newest first. */
+/** Every version of every document, newest first. Templates that aren't confirmed yet have their own table. */
 export async function listDocuments() {
   return getContextDb()
     .select({
@@ -33,6 +33,7 @@ export async function listDocuments() {
     })
     .from(document)
     .leftJoin(documentChunk, eq(documentChunk.documentId, document.id))
+    .where(or(eq(document.kind, "policy"), isNotNull(document.confirmedAt)))
     .groupBy(document.id)
     .orderBy(desc(document.createdAt));
 }

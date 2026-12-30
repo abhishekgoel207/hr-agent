@@ -4,14 +4,19 @@ import type { GoogleService } from "./google-services";
 import { getSetting } from "./settings";
 
 export type GoogleRequest = {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH";
   url: string;
   query?: Record<string, string>;
   headers?: Record<string, string>;
   body?: object;
 };
 
-type GoogleReply = { data: unknown; headers: Record<string, string> };
+type GoogleReply = {
+  data: unknown;
+  headers: Record<string, string>;
+  /** Where a downloaded file can be fetched, for a short time. */
+  fileUrl?: string;
+};
 
 /**
  * Calls Google through Composio, as one exact account. Composio passes a call on
@@ -37,7 +42,11 @@ export async function callGoogle(
   if (reply.status !== 200) {
     throw new GoogleError(service.name, reply.status, reply.data);
   }
-  return { data: reply.data, headers: reply.headers ?? {} };
+  return {
+    data: reply.data,
+    headers: reply.headers ?? {},
+    fileUrl: reply.binary_data?.url,
+  };
 }
 
 function asList(kind: "query" | "header", values: Record<string, string> = {}) {

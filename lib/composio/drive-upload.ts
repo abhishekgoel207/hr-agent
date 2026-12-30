@@ -13,6 +13,8 @@ export type NewFile = {
   contentType: string;
   /** What Drive keeps it as. The same type as the content keeps it unchanged. */
   savedType: string;
+  /** False stops people who can edit the file from sharing it with others. */
+  writersCanShare?: boolean;
 };
 export type SavedFile = { fileId: string; link: string };
 
@@ -33,7 +35,7 @@ export async function uploadFile(
 /** Returns the address that the content must go to. Nothing is in Drive yet. */
 async function openUpload(
   accountId: string,
-  { name, folderId, contentType, savedType }: NewFile,
+  { name, folderId, contentType, savedType, writersCanShare }: NewFile,
   signal: AbortSignal,
 ): Promise<string> {
   const { headers } = await callGoogle(
@@ -44,7 +46,7 @@ async function openUpload(
       url: UPLOAD_URL,
       query: { uploadType: "resumable", fields: "id,webViewLink" },
       headers: { "X-Upload-Content-Type": contentType },
-      body: { name, mimeType: savedType, parents: [folderId] },
+      body: { name, mimeType: savedType, parents: [folderId], writersCanShare },
     },
     signal,
   );

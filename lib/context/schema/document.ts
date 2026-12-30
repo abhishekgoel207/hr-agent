@@ -3,11 +3,12 @@ import {
   boolean,
   check,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
 } from "drizzle-orm/pg-core";
-import { createdAt, id, notBlank, updatedAt } from "../../postgres/columns";
+import { createdAt, id, moment, notBlank, updatedAt } from "../../postgres/columns";
 
 export const documentKind = pgEnum("document_kind", ["policy", "template"]);
 
@@ -38,6 +39,17 @@ export const document = pgTable(
     isActive: boolean("is_active").notNull().default(true),
     driveFileId: text("drive_file_id").notNull(),
     indexStatus: indexStatus("index_status").notNull(),
+    // The rest is only for templates: what the agent understood, never their text.
+    letterType: text("letter_type"),
+    /** Only when a template is for one state. */
+    state: text("state"),
+    useWhen: text("use_when"),
+    /** Details that the template needs and a person's record doesn't have. */
+    detailsNeeded: jsonb("details_needed").$type<string[]>(),
+    unsureReason: text("unsure_reason"),
+    /** Stands for the exact file that this was understood from. */
+    understoodFingerprint: text("understood_fingerprint"),
+    confirmedAt: moment("confirmed_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -46,8 +58,12 @@ export const document = pgTable(
     notBlank(table.driveFileId),
     check("document_version_no_from_1", sql`${table.versionNo} >= 1`),
     check(
-      "document_employment_type_required_for_template",
-      sql`${table.kind} <> 'template' or ${table.employmentType} is not null`,
+      "document_template_confirmed_before_use",
+      sql`${table.kind} <> 'template' or not ${table.isActive} or ${table.confirmedAt} is not null`,
+    ),
+    check(
+      "document_template_understood_before_confirmed",
+      sql`${table.confirmedAt} is null or (${table.letterType} is not null and ${table.useWhen} is not null and ${table.understoodFingerprint} is not null)`,
     ),
   ],
 );

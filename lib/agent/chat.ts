@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { InstructionCard } from "../instructions/instruction";
 import { MAX_MESSAGE_LENGTH, MAX_MESSAGES, MAX_REPLY_LENGTH } from "./limits";
 import type { OnboardingRecord } from "./missing-details";
 
@@ -27,8 +28,8 @@ export type AgentUpdate =
   | { type: "step"; text: string }
   /** Read from the database after a tool used this person. */
   | { type: "record"; record: OnboardingRecord }
-  /** What was saved comes from our code, not from what the LLM says. */
-  | { type: "reply"; text: string; saved: string[] }
+  /** What was saved and what to check come from our code, not from what the LLM says. */
+  | { type: "reply"; text: string; saved: string[]; pleaseCheck: string[]; cards: InstructionCard[] }
   | { type: "failed"; reason: string };
 
 /** Reads a chat from the browser. Returns nothing if any of it isn't valid. */

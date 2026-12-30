@@ -1,12 +1,17 @@
 import type { OnboardingRecord } from "@/lib/agent/missing-details";
-import { countryNames, employmentTypeNames } from "@/lib/friendly-names";
+import {
+  countryNames,
+  employmentTypeNames,
+  letterStatusNames,
+} from "@/lib/friendly-names";
+import { googleDocLink } from "@/lib/links";
 import { describePay } from "@/lib/pay";
 import { longDate } from "@/lib/today";
 import { StatusLabel } from "./status-label";
 
 /** One person's saved details, as the database has them. Read-only. */
 export function RecordCard({ record }: { record: OnboardingRecord }) {
-  const { missing, acceptBy, status } = record;
+  const { missing, acceptBy, status, letter } = record;
 
   return (
     <div className="rounded-lg border border-gray-200 p-4 text-sm">
@@ -36,6 +41,23 @@ export function RecordCard({ record }: { record: OnboardingRecord }) {
           </ul>
         )}
       </div>
+      {letter && (
+        <div className="mt-3">
+          <h3 className="font-medium">Letter</h3>
+          <p className="mt-1">
+            Version {letter.versionNo} ·{" "}
+            {letterStatusNames[letter.status]} ·{" "}
+            <a
+              href={googleDocLink(letter.driveFileId)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium underline"
+            >
+              {letter.status === "draft" ? "Open draft" : "Open letter"}
+            </a>
+          </p>
+        </div>
+      )}
       {acceptBy && (
         <div className="mt-3">
           <h3 className="font-medium">Accept by</h3>

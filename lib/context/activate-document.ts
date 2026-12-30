@@ -43,20 +43,8 @@ export async function activatePolicy(
   });
 }
 
-/** Adds a template and puts it in use. Templates are never embedded. */
-export async function addTemplate(
-  template: Omit<typeof document.$inferInsert, "isActive" | "indexStatus">,
-): Promise<void> {
-  await getContextDb().transaction(async (tx) => {
-    await retireOthers(tx, template);
-    await tx
-      .insert(document)
-      .values({ ...template, isActive: true, indexStatus: "not_needed" });
-  });
-}
-
 /** Takes the version in use out of use. */
-async function retireOthers(tx: Transaction, identity: DocumentIdentity) {
+export async function retireOthers(tx: Transaction, identity: DocumentIdentity) {
   await tx
     .update(document)
     .set({ isActive: false })

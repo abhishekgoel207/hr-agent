@@ -21,8 +21,27 @@ export function toolInput<Schema extends z.ZodObject>(schema: Schema) {
 function withoutEmpty(value: unknown): unknown {
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(
-    Object.entries(value).filter(
-      ([, part]) => part !== null && !(typeof part === "string" && !part.trim()),
-    ),
+    Object.entries(value)
+      .filter(([, part]) => part !== null && !(typeof part === "string" && !part.trim()))
+      .map(([name, part]) => [name, tidyList(part)]),
   );
+}
+
+/** Models sometimes send a list as text, or fill its entries with nulls. */
+function tidyList(part: unknown): unknown {
+  const list = typeof part === "string" && /^\s*\[\s*[{\]]/.test(part) ? tryToParse(part) : part;
+  if (!Array.isArray(list)) return part;
+  return list.map((entry: unknown) =>
+    typeof entry === "object" && entry !== null
+      ? Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== null))
+      : entry,
+  );
+}
+
+function tryToParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
 }

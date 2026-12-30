@@ -1,15 +1,41 @@
 import { acceptByDate } from "../business-days";
 import type { EmployeeRecord } from "../db/employee-record";
+import type { SavedLetter } from "../db/letters";
+import type { Answer } from "../letters/answers";
+import type { LetterStatus } from "../db/schema";
+
+/** What the card and the agent show about a letter. */
+type OnboardingLetter = {
+  versionNo: number;
+  status: LetterStatus;
+  driveFileId: string;
+  givenByManager: Answer[];
+  pleaseCheck: string[];
+};
 
 /** A record plus what our code works out from it. The LLM never works these out itself. */
 export type OnboardingRecord = EmployeeRecord & {
   missing: string[];
   acceptBy: string | null;
+  /** The newest version of their letter. */
+  letter: OnboardingLetter | null;
 };
 
-export function toOnboardingRecord(record: EmployeeRecord): OnboardingRecord {
+export function toOnboardingRecord(
+  record: EmployeeRecord,
+  latest: SavedLetter | undefined,
+): OnboardingRecord {
   return {
     ...record,
+    letter: latest
+      ? {
+          versionNo: latest.versionNo,
+          status: latest.status,
+          driveFileId: latest.driveFinalFileId ?? latest.driveDraftFileId,
+          givenByManager: latest.terms.givenByManager,
+          pleaseCheck: latest.terms.pleaseCheck,
+        }
+      : null,
     missing: listMissing(record),
     acceptBy: hasStarted(record) ? null : acceptBy(record),
   };

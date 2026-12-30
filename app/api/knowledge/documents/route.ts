@@ -1,5 +1,6 @@
 import { sendEvent, sendEvents } from "@/lib/events/send";
-import { addDocument } from "@/lib/knowledge/add-document";
+import { addPolicy } from "@/lib/knowledge/add-policy";
+import { addTemplate } from "@/lib/knowledge/add-template";
 import { uploadSettings } from "@/lib/knowledge/settings";
 import { readUploadDetails } from "@/lib/knowledge/upload-details";
 import {
@@ -44,7 +45,10 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
   return sendEvents<UploadEvent>(
-    (report) => addDocument(details, content, report),
+    (report) =>
+      details.kind === "template"
+        ? addTemplate(details.fileName, content, report)
+        : addPolicy(details, content, report),
     describeFailure,
   );
 }

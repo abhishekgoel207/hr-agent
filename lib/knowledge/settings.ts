@@ -11,5 +11,6 @@ export const searchSettings: string[] = [
 export const uploadSettings: string[] = [
   ...originalSettings,
   ...embeddingSettings,
+  "LLM_MODEL",
   "CONTEXT_DATABASE_URL",
 ];

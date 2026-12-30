@@ -5,10 +5,14 @@ import { plainReason, technicalNote } from "../ai/errors";
 import { callRules } from "../ai/limits";
 import { openOpenRouter } from "../ai/openrouter";
 import { getAiSetting } from "../ai/settings";
+import { listInstructions } from "../context/instructions";
+import { databaseCode } from "../postgres/errors";
 import type { AgentUpdate, ChatMessage } from "./chat";
-import { readInstructions } from "./instructions";
+import { describeInstructions, readInstructions } from "./instructions";
+import { listMatching } from "./instruction-tools";
 import { AGENT_TIME_LIMIT_MS, MAX_AGENT_STEPS, MAX_STEP_TOKENS } from "./limits";
 import type { AgentRequest } from "./request";
+import { startTimeBudget } from "./time-budget";
 import { createTools } from "./tools";
 
 type Report = (update: AgentUpdate) => void;
@@ -24,7 +28,16 @@ const searchFirst = {
 /** Lets the agent work on the manager's last message, and reports each step and the reply. */
 export async function runAgent(messages: ChatMessage[], report: Report): Promise<void> {
   const model = getAiSetting("LLM_MODEL");
-  const request: AgentRequest = { id: randomUUID(), messages, saved: [] };
+  const instructions = await tryToLoadInstructions();
+  if (!instructions) {
+    return report({ type: "failed", reason: "Your standing instructions couldn't be loaded. Try again." });
+  }
+  const time = startTimeBudget(AGENT_TIME_LIMIT_MS);
+  const request: AgentRequest = {
+    ...{ id: randomUUID(), messages, time },
+    ...{ saved: [], pleaseCheck: [], templates: new Map(), hasCorrectedLetter: false, draftTries: 0 },
+    ...{ instructions, person: null, cards: [], hasNotedUse: false },
+  };
   report({ type: "step", text: "Thinking…" });
 
   try {
@@ -33,18 +46,35 @@ export async function runAgent(messages: ChatMessage[], report: Report): Promise
     report(
       reason
         ? { type: "failed", reason }
-        : { type: "reply", text: text.trim(), saved: request.saved },
+        : {
+            type: "reply",
+            text: text.trim(),
+            saved: request.saved,
+            pleaseCheck: request.pleaseCheck,
+            cards: request.cards,
+          },
     );
   } catch (error) {
     // Says what went wrong, but never includes a message, a name, pay or a key.
     process.stderr.write(`The agent stopped. ${technicalNote(error)}\n`);
     report({ type: "failed", reason: plainReason(error, model) });
+  } finally {
+    time.end();
   }
 }
 
-/** Has the agent go on once more if it says that it saved something when it didn't. */
+/** Without them the agent could ignore what the manager asked for, so it doesn't start. */
+async function tryToLoadInstructions() {
+  try {
+    return await listInstructions();
+  } catch (error) {
+    process.stderr.write(`Couldn't load standing instructions (${databaseCode(error)}).\n`);
+  }
+}
+
+/** Has the agent go on once more if it says that it did something when it didn't. */
 async function generateHonestly(model: string, request: AgentRequest, report: Report) {
-  const signal = AbortSignal.timeout(AGENT_TIME_LIMIT_MS);
+  const { signal } = request.time;
   const history: ModelMessage[] = request.messages.map(({ role, text }) => ({
     role,
     content: text,
@@ -55,12 +85,12 @@ async function generateHonestly(model: string, request: AgentRequest, report: Re
     maxSteps: MAX_AGENT_STEPS,
   });
   const stepsLeft = MAX_AGENT_STEPS - first.steps.length;
-  if (request.saved.length > 0 || !claimsSave(first.text) || stepsLeft < 1) return first;
+  const problems = findFalseClaims(first.text, request);
+  if (problems.length === 0 || stepsLeft < 1) return first;
 
   const correction: ModelMessage = {
     role: "user",
-    content:
-      "[Automatic check by the app, not from the manager] Nothing was saved while you answered this message. If something should have been saved, save it now with update_employee_record. Then write your whole reply to the manager again, and say only what is true. Don't mention this check.",
+    content: `[Automatic check by the app, not from the manager] ${problems.join(" ")} Then write your whole reply to the manager again, and say only what is true. Don't mention this check.`,
   };
   return generate({
     ...{ model, request, report, signal },
@@ -70,9 +100,25 @@ async function generateHonestly(model: string, request: AgentRequest, report: Re
   });
 }
 
+/** What a reply says that didn't happen, with what to do about it. */
+function findFalseClaims(text: string, request: AgentRequest): string[] {
+  const { saved, cards, person, hasNotedUse } = request;
+  const problems: string[] = [];
+  if (saved.length === 0 && claimsSave(text)) {
+    problems.push("Nothing was saved while you answered this message. If something should have been saved or drafted, do it now with the right tool. You can never save a standing instruction yourself.");
+  }
+  if (cards.length === 0 && /\b(press|click|tap)\w*\W+(the\s+)?(save|remove)\b/i.test(text)) {
+    problems.push("The manager sees no button. If you want to show one, use propose_instruction or offer_to_forget now.");
+  }
+  if (person && !hasNotedUse && listMatching(request).length > 0 && /\bas you(['’]ve)? (asked|wanted|told|said|instructed|requested)\b|\bstanding instruction/i.test(text)) {
+    problems.push("If you followed a saved standing instruction, note it now with note_instructions_used.");
+  }
+  return problems;
+}
+
 /** Whether a reply sounds as if something was just saved. A false alarm only costs one more step. */
 function claimsSave(text: string): boolean {
-  return /\b(I|I've|I have|we've|now|just|been)\s+(\w+\s+)?(saved|created|updated|added|recorded|changed|set)\b|\bis now complete\b/i.test(
+  return /\b(I|I've|I have|we've|now|just|been)\s+(\w+\s+)?(saved|created|updated|added|recorded|changed|set|drafted|made)\b|\bis now complete\b/i.test(
     text.replaceAll("’", "'"),
   );
 }
@@ -96,6 +142,8 @@ async function generate({
   startsWithSearch,
   maxSteps,
 }: Generation) {
+  const basics = await readInstructions();
+  const describe = () => `${basics}\n\n${describeInstructions(request)}`;
   return generateText({
     ...callRules,
     // Its default is to think as long as it can, which would use up the time limit.
@@ -103,11 +151,14 @@ async function generate({
       provider: { require_parameters: true },
       reasoning: { effort: "low" },
     }),
-    instructions: await readInstructions(),
     messages: history,
     tools: createTools(request, report),
-    prepareStep: ({ stepNumber }) =>
-      startsWithSearch && stepNumber === 0 ? searchFirst : undefined,
+    instructions: describe(),
+    // Written again for each step, because the person may be known only by now.
+    prepareStep: ({ stepNumber }) => ({
+      instructions: describe(),
+      ...(startsWithSearch && stepNumber === 0 && searchFirst),
+    }),
     stopWhen: isStepCount(maxSteps),
     maxOutputTokens: MAX_STEP_TOKENS,
     abortSignal: signal,

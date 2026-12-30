@@ -1,4 +1,6 @@
 import "server-only";
+import type { EmployeeRecord } from "../db/employee-record";
+import { readTerms } from "../letters/record-values";
 
 /** How long a question to the manager stays open. */
 const OPEN_FOR_MS = 60 * 60 * 1000;
@@ -36,6 +38,14 @@ export function isConfirmed(
 /** Two people with this name need the manager's word. */
 export function nameQuestion(fullName: string): string {
   return `name:${fullName.toLowerCase()}`;
+}
+
+/**
+ * Drafting needs a go-ahead for these exact terms with this template. After a
+ * change the manager is asked again.
+ */
+export function draftQuestion(record: EmployeeRecord, templateId: string): string {
+  return `draft:${record.id}:${templateId}:${JSON.stringify(readTerms(record))}`;
 }
 
 /** Forgets a question once its answer has been used. */

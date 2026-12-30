@@ -1,5 +1,8 @@
 type Send<Event> = (event: Event) => void;
 
+/** Something is sent at least this often, so that a long wait doesn't close the connection. */
+const HEARTBEAT_MS = 15_000;
+
 /**
  * Answers a request with one line of JSON for each event, as soon as it
  * happens. The work goes on even if the page is closed.
@@ -15,10 +18,14 @@ export function sendEvents<Event>(
       const send = (event: Event) => {
         if (isOpen) controller.enqueue(encoder.encode(toLine(event)));
       };
+      const heartbeat = setInterval(() => {
+        if (isOpen) controller.enqueue(encoder.encode("\n"));
+      }, HEARTBEAT_MS);
       // Not awaited: the stream only starts to flow once this function returns.
       void work(send)
         .catch((error) => send(onError(error)))
         .finally(() => {
+          clearInterval(heartbeat);
           if (isOpen) controller.close();
         });
     },

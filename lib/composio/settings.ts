@@ -13,6 +13,7 @@ export type SettingName =
   | "DRIVE_DRAFTS_FOLDER_ID"
   | "DRIVE_FINAL_FOLDER_ID"
   | "DRIVE_KNOWLEDGE_FOLDER_ID"
+  | "DRIVE_TEMPLATES_FOLDER_ID"
   | "HR_MAILBOX_EMAIL"
   | "MANAGER_EMAIL"
   | "TEST_EMAIL";
@@ -36,7 +37,7 @@ export const receivingSettings: SettingName[] = [
   "COMPOSIO_TRIGGER_ID",
 ];
 
-/** What the app needs to create the test letter. */
+/** What the app needs to create a letter in the drafts folder. */
 export const letterSettings: SettingName[] = [
   "COMPOSIO_API_KEY",
   "COMPOSIO_USER_ID",
@@ -50,6 +51,7 @@ export const originalSettings: SettingName[] = [
   "COMPOSIO_USER_ID",
   "COMPOSIO_DRIVE_ACCOUNT_ID",
   "DRIVE_KNOWLEDGE_FOLDER_ID",
+  "DRIVE_TEMPLATES_FOLDER_ID",
 ];
 
 export function getSetting(name: SettingName): string {

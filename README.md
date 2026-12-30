@@ -24,10 +24,10 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `TEST_EMAIL`: the address that test emails go to.
 - `APP_URL`: the app's address on Render, starting with `https://`. Only `npm run composio:listen` uses it.
 - `COMPOSIO_WEBHOOK_SECRET` and `COMPOSIO_TRIGGER_ID`: leave these empty. `npm run composio:listen` fills them in.
-- `MANAGER_EMAIL`: the Google account that can read the offer letters and the uploaded documents. Only `npm run composio:connect-drive` uses it.
-- `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID` and `DRIVE_KNOWLEDGE_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
+- `MANAGER_EMAIL`: the Google account that can read the offer letters and the uploaded documents, and edit the letter templates. Only `npm run composio:connect-drive` uses it.
+- `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID` and `DRIVE_TEMPLATES_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
 - `OPENROUTER_API_KEY`: a key from [OpenRouter](https://openrouter.ai/settings/keys), the service that runs the AI models. Give it a small spending limit.
-- `LLM_MODEL`: the model that answers questions, by its OpenRouter name, such as `moonshotai/kimi-k3.1-pro`.
+- `LLM_MODEL`: the model that answers questions, by its OpenRouter name, such as `z-ai/glm-5.3`.
 
 If a value contains a `#` or a space, put double quotes around it.
 
@@ -77,12 +77,12 @@ npm run composio:connect-drive
 ```
 
 1. Open the link it prints, sign in to Google as the HR account, and allow access. If Google asks how long to allow it, choose ongoing access.
-2. The command makes three folders: `Offer letters - drafts`, `Offer letters - final` and `HR knowledge`. It writes their IDs and the connection's ID into `.env.local`.
-3. It shows the manager's address. Type `yes` to let that person read the folders, but not change them. Google sends them no email about it.
+2. The command makes four folders: `Offer letters - drafts`, `Offer letters - final`, `HR knowledge` and `Joining letter templates`. It also moves any template uploaded earlier into the last one. It writes their IDs and the connection's ID into `.env.local`.
+3. It shows the manager's address. Type `yes` to let that person edit the templates and read the other folders. They can't share them with others. Google sends them no email about it.
 
 The app can only reach files it made itself, and nothing else in that Drive. If you later use your own Google app instead of Composio's, that app can't reach these folders and letters.
 
-The content of a letter or document goes straight to Google. Composio only sees its name and folder.
+The content of a letter or document goes straight to Google. Composio only sees its name and folder. Templates are the exception: when the app reads one, the file passes through Composio. Keep personal details out of templates.
 
 The command is safe to run again. It finds its folders even if you rename them, and tells you if anyone else has access. If the manager changes, update `MANAGER_EMAIL` and run it again. Then remove the previous manager with each folder's Share button in Google Drive.
 
@@ -108,23 +108,42 @@ To check the connections, open http://localhost:3000/checks. "Send test email" c
 
 ## Upload documents
 
-On the Knowledge page, upload one Word file (.docx) at a time, up to 10 MB. The original goes to the `HR knowledge` folder in Google Drive.
+On the Knowledge page, choose Policy and upload one Word file (.docx) at a time, up to 10 MB. The original goes to the `HR knowledge` folder in Google Drive. For templates, see the next part.
 
 - A policy is split into sections at its headings, and each section is embedded so it can be searched by meaning. Use Word's own heading styles, because bold text alone doesn't count as a heading.
-- A template is only stored.
-- Uploading the same title, kind, country and employment type again adds a new version, after asking. The version in use stays in use until the new one is ready.
+- Uploading the same title and country again adds a new version, after asking. The version in use stays in use until the new one is ready.
 - If an upload fails, or stays on "Waiting" because the app restarted, upload the file again.
 
 Keep local copies of real documents in a `samples` folder. Git ignores it.
 
+## Letter templates
+
+On the Knowledge page, choose Template and add several Word files at once, as they are. They can have blanks, brackets, fields or a sample person's details in them. Use made-up samples, not a real person's letter: templates pass through Composio and go to OpenRouter.
+
+1. The files go to the `Joining letter templates` folder in Google Drive.
+2. The agent reads each one and says what it is for. Correct the table where needed, then press "Looks right". Until then a template can't be used.
+3. To change the wording, edit that same file with "Edit in Drive". The app downloads it again for every letter and keeps no copy of its text. If an edit changes what the template is for, it goes back to the table.
+
+Don't save a template as a Google Doc, and don't add new files in Drive, because the app can't see those.
+
+For a letter, the LLM finds the places to fill in, section by section, in `lib/letters`. Our code cuts each place down to the blank or sample detail, looks for repeats, writes the values from the record or from what the manager said, and proves that nothing else changed. A separate LLM call then reads the finished letter. What it finds is shown under "Please check".
+
+Drafts are Google Docs in `Offer letters - drafts`. A new version replaces the earlier draft. Only joining letters can be drafted so far. Other types can be added and understood.
+
 ## Talk to the agent
 
-On the Agent page, ask in plain words to onboard someone. The agent finds or creates the person's record, asks for what is missing and saves it. It can't write or send letters yet.
+On the Agent page, ask in plain words to onboard someone. The agent finds or creates the person's record, asks for what is missing and saves it. When nothing is missing, it asks before drafting the joining letter. It can't approve or send letters yet.
 
 - It works from `skills/hr-offer-management/SKILL.md`, which it reads on every request.
 - The rules that matter are in code, in `lib/agent`, and not only in its instructions. For example, only a draft can be changed, and pay is saved only after a reply has repeated it in full.
 - The chat isn't stored. After a refresh, write "Continue with" and the person's name.
 - Messages and records go to OpenRouter with zero data retention. Messages, names and pay are never logged.
+
+## Standing instructions
+
+Tell the agent how you want things done from now on, such as "for full-time hires in India, always ask for the reporting manager". It proposes the wording, and only your Save button saves it, in the `memory` table of the knowledge database. The agent then follows it for everyone it applies to. See and remove them on the Knowledge page. At most 50 can be saved.
+
+An instruction can't name a person, hold a pay amount or weaken a rule. The checks are in `lib/instructions`. The wording goes to OpenRouter with each message, and is never logged.
 
 ## Search the policies
 
@@ -146,7 +165,7 @@ The app runs on Render as a web service, in the same region as the database:
 | `APP_PASSWORD` | The shared password |
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
-| `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
+| `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID`, `DRIVE_TEMPLATES_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
 | `OPENROUTER_API_KEY`, `LLM_MODEL` | The same values as in `.env.local` |
 
 Render doesn't run migrations. If a change includes one, run `npm run db:migrate` or `npm run context:migrate` on your computer before you deploy.

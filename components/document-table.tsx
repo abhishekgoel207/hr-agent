@@ -4,6 +4,7 @@ import {
   documentKindNames,
   employmentTypeNames,
 } from "@/lib/friendly-names";
+import { googleDocLink } from "@/lib/links";
 import { DocumentStatus } from "./document-status";
 import { LocalTime } from "./local-time";
 
@@ -20,7 +21,10 @@ const columns: Column[] = [
   { label: "Country", show: (d) => documentCountryNames[d.country] },
   {
     label: "Employment type",
-    show: (d) => d.employmentType && employmentTypeNames[d.employmentType],
+    show: (d) =>
+      d.employmentType
+        ? employmentTypeNames[d.employmentType]
+        : d.kind === "template" && "Any",
   },
   { label: "Version", show: (d) => d.versionNo },
   {
@@ -33,7 +37,7 @@ const columns: Column[] = [
     show: (d) => <LocalTime time={d.createdAt.toISOString()} />,
     wraps: true,
   },
-  { label: "Original", show: (d) => <OriginalLink fileId={d.driveFileId} /> },
+  { label: "Original", show: (d) => <OriginalLink document={d} /> },
 ];
 
 /** A table on wide screens. On smaller ones, each document becomes a card. */
@@ -76,15 +80,22 @@ function DocumentEntry({ document }: { document: DocumentRow }) {
   );
 }
 
-function OriginalLink({ fileId }: { fileId: string }) {
+function OriginalLink({ document }: { document: DocumentRow }) {
+  const { driveFileId, kind, isActive } = document;
+  const isEditable = kind === "template" && isActive;
+
   return (
     <a
-      href={`https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`}
+      href={
+        isEditable
+          ? googleDocLink(driveFileId)
+          : `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/view`
+      }
       target="_blank"
       rel="noreferrer"
       className="font-medium underline"
     >
-      Open
+      {isEditable ? "Edit in Drive" : "Open"}
     </a>
   );
 }

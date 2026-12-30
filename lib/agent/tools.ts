@@ -1,21 +1,23 @@
 import "server-only";
 import { tool } from "ai";
 import { z } from "zod";
-import { findEmployees, readEmployee } from "../db/employee-record";
+import { findLatestLetter } from "../db/letters";
+import { findEmployees } from "../db/employee-record";
+import { googleDocLink } from "../links";
 import { longDate } from "../today";
 import { describePay } from "../pay";
-import { databaseCode } from "../postgres/errors";
 import { changesInput, detailNames, readChanges, type Changes } from "./changes";
-import type { AgentUpdate } from "./chat";
-import { isConfirmed, nameQuestion } from "./confirmations";
-import { toOnboardingRecord, type OnboardingRecord } from "./missing-details";
+import { draftQuestion, isConfirmed, nameQuestion } from "./confirmations";
+import { createInstructionTools } from "./instruction-tools";
+import { createLetterTools } from "./letter-tools";
+import type { OnboardingRecord } from "./missing-details";
 import type { AgentRequest } from "./request";
+import { runTool, type Report } from "./run-tool";
 import { saveChanges } from "./save-changes";
+import { NOBODY, readById, showRecord } from "./show-record";
 import { toolInput } from "./tool-input";
 
 const MAX_MATCHES = 5;
-
-type Report = (update: AgentUpdate) => void;
 
 const updateInput = changesInput.extend({
   employeeId: z
@@ -44,45 +46,32 @@ export function createTools(request: AgentRequest, report: Report) {
   return {
     find_employee: tool({
       description: `Search people by name or email. Returns the ID, name, status and designation of up to ${MAX_MATCHES} matches.`,
-      inputSchema: toolInput(z.object({ search: z.string().max(200) })),
-      execute: ({ search }) =>
-        run(report, "Looking for the person", () => find(request, search)),
+      inputSchema: toolInput(z.object({ search: z.string().max(200).optional().describe("Leave it out when the message is about nobody in particular.") })),
+      execute: ({ search = "" }) =>
+        runTool(report, "Looking for the person", () => find(request, search)),
     }),
     read_employee_record: tool({
       description:
         "Read everything saved about one person: details, pay, what is still missing for a letter, and the accept-by date.",
       inputSchema: toolInput(z.object({ employeeId: z.string() })),
       execute: ({ employeeId }) =>
-        run(report, "Checking the record", () => read(report, employeeId)),
+        runTool(report, "Checking the record", () => read(request, report, employeeId)),
     }),
     update_employee_record: tool({
       description:
         "Save details. Without an employeeId it creates a draft person, which needs a first and last name. With one it changes only the details given. Give only what the manager told you. It saves everything in the call, or refuses and saves nothing.",
       inputSchema: toolInput(updateInput),
       execute: (input) =>
-        run(report, "Saving details", () => update(request, report, input)),
+        runTool(report, "Saving details", () => update(request, report, input)),
     }),
+    ...createLetterTools(request, report),
+    ...createInstructionTools(request, report),
   };
-}
-
-/** Shows a step, and hides the database's own message if something breaks. */
-async function run<Result>(
-  report: Report,
-  step: string,
-  work: () => Promise<Result>,
-): Promise<Result | { problem: string }> {
-  report({ type: "step", text: `${step}…` });
-  try {
-    return await work();
-  } catch (error) {
-    process.stderr.write(`An agent tool failed (${databaseCode(error)}).\n`);
-    return { problem: "The database didn't answer. Nothing was saved." };
-  }
 }
 
 async function find(request: AgentRequest, search: string) {
   const words = search.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return { problem: "Give a name or an email address." };
+  if (words.length === 0) return { matches: [], note: "No name was given, so nobody was looked up." };
 
   const found = await findEmployees(words, MAX_MATCHES);
   // The agent may ask about someone it finds here, so the question counts as open.
@@ -94,14 +83,14 @@ async function find(request: AgentRequest, search: string) {
   };
 }
 
-async function read(report: Report, employeeId: string) {
-  const isId = z.uuid().safeParse(employeeId).success;
-  const saved = isId ? await readEmployee(employeeId) : undefined;
-  if (!saved) return { problem: "There is nobody with this ID. Use find_employee." };
+async function read(request: AgentRequest, report: Report, employeeId: string) {
+  const saved = await readById(employeeId);
+  if (!saved) return { problem: NOBODY };
+  return describeRecord(await showRecord(request, report, saved));
+}
 
-  const record = toOnboardingRecord(saved);
-  report({ type: "record", record });
-  return describeRecord(record);
+function canDraft({ missing, status }: OnboardingRecord): boolean {
+  return missing.length === 0 && status === "draft";
 }
 
 async function update(request: AgentRequest, report: Report, input: UpdateInput) {
@@ -114,7 +103,7 @@ async function update(request: AgentRequest, report: Report, input: UpdateInput)
     ...details
   } = input;
   if (employeeId && !z.uuid().safeParse(employeeId).success) {
-    return { refused: ["There is nobody with this ID. Use find_employee."] };
+    return { refused: [NOBODY] };
   }
   const changes = readChanges(details);
   if ("problem" in changes) return { refused: [changes.problem] };
@@ -133,11 +122,20 @@ async function update(request: AgentRequest, report: Report, input: UpdateInput)
 
   const name = `${result.record.firstName} ${result.record.lastName}`;
   request.saved.push(describeSave(name, result.created, changes));
-  const record = toOnboardingRecord(result.record);
-  report({ type: "record", record });
+  const record = await showRecord(request, report, result.record);
+  const latest = await findLatestLetter(result.record.id);
+  if (latest && canDraft(record)) {
+    // The agent now offers a new version with the same template, so that question counts as open.
+    isConfirmed(draftQuestion(result.record, latest.templateUsed.documentId), request.id, false);
+  }
   return {
     [result.created ? "created" : "changed"]: Object.keys(changes),
     record: describeRecord(record),
+    ...(canDraft(record) && {
+      next: record.letter
+        ? "Offer to draft a new version of the letter, if these details changed since the last one."
+        : "Use list_templates and read_template to choose a template. Then tell the manager which one and why, ask for everything it needs that you don't have, and ask them to go ahead.",
+    }),
     ...(record.missing.length > 0 && {
       next: "Has the manager already given any of the missing details in this chat? Save those now, following the rule for pay. Ask only for the rest.",
     }),
@@ -153,9 +151,16 @@ function describeSave(name: string, created: boolean, changes: Changes): string 
 }
 
 /** The record as the LLM sees it, with pay and dates already in words. */
-function describeRecord({ pay, startDate, acceptBy, ...record }: OnboardingRecord) {
+function describeRecord({ pay, startDate, acceptBy, letter, ...record }: OnboardingRecord) {
   return {
     ...record,
+    letter: letter && {
+      version: letter.versionNo,
+      status: letter.status,
+      link: googleDocLink(letter.driveFileId),
+      givenByManager: letter.givenByManager,
+      pleaseCheck: letter.pleaseCheck,
+    },
     canBeChanged:
       record.status === "draft"
         ? "yes"

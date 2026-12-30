@@ -22,6 +22,8 @@ export const letterStatus = pgEnum("letter_status", [
   "accepted",
 ]);
 
+export type LetterStatus = (typeof letterStatus.enumValues)[number];
+
 export const approvalBasis = pgEnum("approval_basis", [
   "manager",
   "existing_policy",

@@ -25,8 +25,8 @@ export function AgentChat() {
     });
     setStep(null);
     if (outcome.type === "failed") return setProblem(outcome.reason);
-    const { text, saved } = outcome;
-    setMessages([...chat, { role: "assistant", text, saved }]);
+    const { text, saved, pleaseCheck, cards } = outcome;
+    setMessages([...chat, { role: "assistant", text, saved, pleaseCheck, cards }]);
   }
 
   return (

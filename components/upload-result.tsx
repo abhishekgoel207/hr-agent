@@ -14,8 +14,8 @@ export function UploadResult({ outcome }: UploadResultProps) {
   }
   return (
     <p>
-      <ColorLabel color="green">Uploaded</ColorLabel> Version{" "}
-      {outcome.versionNo} is in use.
+      <ColorLabel color="green">Uploaded</ColorLabel>{" "}
+      {outcome.type === "done" && `Version ${outcome.versionNo} is in use.`}
     </p>
   );
 }
