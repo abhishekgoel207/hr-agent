@@ -4,7 +4,9 @@ import { getDb } from ".";
 import type { Transaction } from "./employee-record";
 import { addAgentEvent } from "./save-employee";
 import type { Answer } from "../letters/answers";
+import type { Place } from "../letters/places";
 import type { LetterTerms } from "../letters/record-values";
+import type { AddedPolicy } from "../policies/open-policy";
 import { letter } from "./schema";
 
 /** The exact details in a letter, and where they came from. */
@@ -14,6 +16,10 @@ export type SavedTerms = {
   letterDate: string;
   /** What the manager was asked to look at. */
   pleaseCheck: string[];
+  /** What was filled in where, so that a new version fills the same template in the same way. */
+  places?: Place[];
+  /** Policy text at the end of the letter. */
+  policies?: AddedPolicy[];
 };
 
 /** Which template a letter was made from, and exactly which version of it. */
@@ -51,8 +57,8 @@ export async function findLatestLetter(
   return latest as SavedLetter | undefined;
 }
 
-/** Adds a draft and marks the earlier draft as replaced. */
-export async function addLetter(tx: Transaction, draft: NewLetter): Promise<void> {
+/** Adds a draft and marks the earlier draft as replaced. Newly added policy text gets an event of its own. */
+export async function addLetter(tx: Transaction, draft: NewLetter, newPolicies: AddedPolicy[]): Promise<void> {
   await tx
     .update(letter)
     .set({ status: "replaced" })
@@ -66,4 +72,17 @@ export async function addLetter(tx: Transaction, draft: NewLetter): Promise<void
     decision: `Template: ${draft.templateUsed.title}`,
     reason: draft.templateUsed.whyChosen,
   });
+  if (newPolicies.length === 0) return;
+  await addAgentEvent(tx, {
+    ...{ employeeId: draft.employeeId, letterId: id, kind: "decision" as const },
+    summary: `Policy text added to letter version ${draft.versionNo}`,
+    decision: newPolicies.map(describePolicy).join("; "),
+    reason: "The manager agreed to add these sections",
+    contextUsed: { policySections: newPolicies },
+  });
+}
+
+/** Such as "Leave policy, version 2: Sick leave, Public holidays". */
+export function describePolicy({ title, versionNo, sections }: AddedPolicy): string {
+  return `${title}, version ${versionNo}: ${sections.map((section) => section.title).join(", ")}`;
 }

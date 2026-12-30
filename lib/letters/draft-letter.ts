@@ -13,8 +13,10 @@ import {
   type TemplateUsed,
 } from "../db/letters";
 import { databaseCode } from "../postgres/errors";
+import { addPolicyText, type PolicyText } from "../policies/add-policy-text";
+import { describeNewer, type AddedPolicy } from "../policies/open-policy";
 import type { Answer } from "./answers";
-import { isBlank } from "./blanks";
+import { findBlanks, isBlank } from "./blanks";
 import type { OpenTemplate } from "./open-template";
 import type { Place } from "./places";
 import { toEdits } from "./plan";
@@ -29,6 +31,8 @@ export type DraftRequest = {
   /** Every place in the template, and what fills it. */
   places: Place[];
   answers: Answer[];
+  /** The policy text at the end, and which of it the last version didn't have. */
+  policies: { texts: PolicyText[]; added: AddedPolicy[]; isNew: AddedPolicy[] };
   changeSummary?: string;
   /** The last draft was filled in wrongly, so it can't be returned again. */
   fixesLastDraft: boolean;
@@ -73,7 +77,7 @@ export async function draftLetter(
 }
 
 async function draft(record: EmployeeRecord, request: DraftRequest): Promise<DraftResult> {
-  const { opened, answers, onStep } = request;
+  const { opened, answers, policies, onStep } = request;
   onStep("Filling in the letter…");
   const now = await readTemplate(opened.template);
   if (!now.ok) return refuse(now.reason);
@@ -82,7 +86,7 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
   }
 
   const latest = await findLatestLetter(record.id);
-  if (latest && !request.fixesLastDraft && isUnchanged(latest, record, opened, answers) && (await isInDrive(latest))) {
+  if (latest && !request.fixesLastDraft && isUnchanged(latest, record, opened, answers, policies.added) && (await isInDrive(latest))) {
     return { ok: true, draft: toDraft(latest) };
   }
 
@@ -100,10 +104,15 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
   const mistakes = review.ok ? review.data.problems.filter(({ kind }) => kind === "filling_mistake") : [];
   if (mistakes.length > 0 && !request.isSecondTry) return { ok: false, mistakes };
 
+  const letter = await tryToAddPolicies(filled, policies.texts);
+  if (!letter) return refuse("The policy text couldn't be copied exactly, so no letter was saved. Tell the manager that this policy's Word file may have an unusual layout.");
+
   const terms: SavedTerms = {
     fromRecord: readTerms(record),
     givenByManager: answers,
     letterDate,
+    places: request.places,
+    policies: policies.added,
     pleaseCheck: [
       ...(review.ok
         ? review.data.problems.map(({ problem }) => problem)
@@ -111,19 +120,22 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
       ...describeEdit(latest, opened),
       ...describeFile(opened),
       ...describeLeft(request),
+      ...(await describeNewer(policies.added)),
+      ...describeLeftOut(policies.added),
+      ...describePolicyBlanks(policies.texts),
     ],
   };
   onStep("Saving the letter in Google Drive…");
   const versionNo = (latest?.versionNo ?? 0) + 1;
   const file = await createLetterFile(
     `${terms.fromRecord.name} - ${opened.template.letterType} - Version ${versionNo}`,
-    filled,
+    letter,
   );
   if (!file.created) return refuse(file.reason);
 
   const templateUsed = describeTemplate(request);
   const made = { versionNo, terms, templateUsed, driveFileId: file.fileId, isNew: true };
-  return save(record, made, latest ? request.changeSummary || "A new version was asked for" : null);
+  return save(record, made, latest ? request.changeSummary || "A new version was asked for" : null, policies.isNew);
 }
 
 function describeTemplate({ opened: { template, current }, whyChosen }: DraftRequest): TemplateUsed {
@@ -170,21 +182,53 @@ function describeLeft({ places, opened: { letter } }: DraftRequest): string[] {
   ];
 }
 
+/** Returns nothing if anything but the exact policy text would change. */
+async function tryToAddPolicies(letter: Uint8Array<ArrayBuffer>, texts: PolicyText[]) {
+  try {
+    return await addPolicyText(letter, texts);
+  } catch (error) {
+    // The message is one of our own, or names an XML problem. It never holds policy text.
+    process.stderr.write(`Couldn't add policy text (${error instanceof Error ? error.name : "unknown"}).\n`);
+  }
+}
+
+/** Says it in code, so that a section can't go missing without the manager seeing it. */
+function describeLeftOut(added: AddedPolicy[]): string[] {
+  return added
+    .filter(({ leftOut }) => leftOut.length > 0)
+    .map(({ title, leftOut }) => `Only a part of the policy “${title}” is in this letter. Left out: ${leftOut.join("; ")}.`);
+}
+
+/** Policies are copied word for word, so a blank in one is still a blank in the letter. */
+function describePolicyBlanks(texts: PolicyText[]): string[] {
+  return texts.flatMap(({ title, sections }) => {
+    const lines = sections.flatMap(({ blocks }) => blocks.flatMap((block) => block.lines));
+    const blanks = lines.flatMap((line) => findBlanks(line).map(({ start, end }) => line.slice(start, end)));
+    return blanks.length > 0
+      ? [`The text of the policy “${title}” still has blanks, copied as they are: ${[...new Set(blanks)].join(", ")}.`]
+      : [];
+  });
+}
+
 /** Whether a new letter would say the same. The letter's own date doesn't count, because it changes every day. */
 export function isUnchanged(
   latest: SavedLetter,
   record: EmployeeRecord,
   { template, current }: OpenTemplate,
   answers: Answer[],
+  policies: AddedPolicy[],
 ): boolean {
   const now = readTerms(record);
+  const listPolicies = (some: AddedPolicy[]) =>
+    some.map(({ fingerprint, sections }) => [fingerprint, ...sections.map(({ number }) => number)].join()).sort().join("\n");
   const list = (some: Answer[]) => some.map(({ value }) => value).sort().join("\n");
   return (
     latest.status === "draft" &&
     latest.templateUsed.documentId === template.id &&
     latest.templateUsed.fingerprint === current.fingerprint &&
     hasSameTerms(latest, now) &&
-    list(latest.terms.givenByManager) === list(answers)
+    list(latest.terms.givenByManager) === list(answers) &&
+    listPolicies(latest.terms.policies ?? []) === listPolicies(policies)
   );
 }
 
@@ -210,6 +254,7 @@ async function save(
   record: EmployeeRecord,
   draft: Draft,
   changeSummary: string | null,
+  newPolicies: AddedPolicy[],
 ): Promise<DraftResult> {
   try {
     return await getDb().transaction(async (tx) => {
@@ -222,7 +267,7 @@ async function save(
       await addLetter(tx, {
         ...{ employeeId: record.id, versionNo, terms, templateUsed, changeSummary },
         driveDraftFileId: driveFileId,
-      });
+      }, newPolicies);
       return { ok: true, draft };
     });
   } catch (error) {

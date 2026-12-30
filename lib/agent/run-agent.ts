@@ -35,7 +35,7 @@ export async function runAgent(messages: ChatMessage[], report: Report): Promise
   const time = startTimeBudget(AGENT_TIME_LIMIT_MS);
   const request: AgentRequest = {
     ...{ id: randomUUID(), messages, time },
-    ...{ saved: [], pleaseCheck: [], templates: new Map(), hasCorrectedLetter: false, draftTries: 0 },
+    ...{ saved: [], pleaseCheck: [], templates: new Map(), policies: new Map(), hasCorrectedLetter: false, draftTries: 0 },
     ...{ instructions, person: null, cards: [], hasNotedUse: false },
   };
   report({ type: "step", text: "Thinking…" });

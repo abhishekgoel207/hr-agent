@@ -29,7 +29,7 @@ function withoutEmpty(value: unknown): unknown {
 
 /** Models sometimes send a list as text, or fill its entries with nulls. */
 function tidyList(part: unknown): unknown {
-  const list = typeof part === "string" && /^\s*\[\s*[{\]]/.test(part) ? tryToParse(part) : part;
+  const list = typeof part === "string" && /^\s*\[\s*[{\]\d"]/.test(part) ? tryToParse(part) : part;
   if (!Array.isArray(list)) return part;
   return list.map((entry: unknown) =>
     typeof entry === "object" && entry !== null

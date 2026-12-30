@@ -6,6 +6,7 @@ import {
   findClosestSections,
   type PolicySection,
 } from "../context/closest-sections";
+import type { DocumentCountry } from "../context/schema";
 import type { Country } from "../db/schema";
 import { databaseCode } from "../postgres/errors";
 import {
@@ -47,24 +48,39 @@ export async function searchPolicies(
     };
   }
 
-  const result = await createEmbedding(data.question);
+  return findRelevant(data.question, [data.country, "BOTH"]);
+}
+
+/**
+ * The same search for a question that nobody named a country for. It says which
+ * countries the sections are for, so that the reader is asked before seeing one
+ * that is only for one country.
+ */
+export async function searchAllCountries(question: string): Promise<SearchResult> {
+  const { data } = validSearch.shape.question.safeParse(question);
+  if (!data) return { ok: false, reason: "The question is empty or too long." };
+  return findRelevant(data, ["IN", "US", "BOTH"]);
+}
+
+async function findRelevant(question: string, countries: DocumentCountry[]): Promise<SearchResult> {
+  const result = await createEmbedding(question);
   if (!result.ok) return result;
 
-  const candidates = await tryToFind(data.country, result.embedding);
+  const candidates = await tryToFind(countries, result.embedding);
   if (!candidates) {
     return { ok: false, reason: "The policies can't be reached right now." };
   }
-  return pickRelevant(data.question, candidates);
+  return pickRelevant(question, candidates);
 }
 
 /** Returns nothing if the database can't be reached. */
 async function tryToFind(
-  country: Country,
+  countries: DocumentCountry[],
   embedding: number[],
 ): Promise<PolicySection[] | undefined> {
   try {
     const sections = await findClosestSections({
-      countries: [country, "BOTH"],
+      countries,
       embedding,
       embeddingModel: EMBEDDING_MODEL,
       limit: MAX_CANDIDATES,

@@ -56,6 +56,9 @@ export function RecordCard({ record }: { record: OnboardingRecord }) {
               {letter.status === "draft" ? "Open draft" : "Open letter"}
             </a>
           </p>
+          {letter.policies.map((policy) => (
+            <p key={policy} className="mt-1 wrap-anywhere text-gray-600">With {policy}</p>
+          ))}
         </div>
       )}
       {acceptBy && (

@@ -11,6 +11,7 @@ import { draftQuestion, isConfirmed, nameQuestion } from "./confirmations";
 import { createInstructionTools } from "./instruction-tools";
 import { createLetterTools } from "./letter-tools";
 import type { OnboardingRecord } from "./missing-details";
+import { createPolicyTools } from "./policy-tools";
 import type { AgentRequest } from "./request";
 import { runTool, type Report } from "./run-tool";
 import { saveChanges } from "./save-changes";
@@ -65,6 +66,7 @@ export function createTools(request: AgentRequest, report: Report) {
         runTool(report, "Saving details", () => update(request, report, input)),
     }),
     ...createLetterTools(request, report),
+    ...createPolicyTools(request, report),
     ...createInstructionTools(request, report),
   };
 }
@@ -159,6 +161,7 @@ function describeRecord({ pay, startDate, acceptBy, letter, ...record }: Onboard
       status: letter.status,
       link: googleDocLink(letter.driveFileId),
       givenByManager: letter.givenByManager,
+      policyText: letter.policies,
       pleaseCheck: letter.pleaseCheck,
     },
     canBeChanged:

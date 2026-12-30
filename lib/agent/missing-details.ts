@@ -1,6 +1,6 @@
 import { acceptByDate } from "../business-days";
 import type { EmployeeRecord } from "../db/employee-record";
-import type { SavedLetter } from "../db/letters";
+import { describePolicy, type SavedLetter } from "../db/letters";
 import type { Answer } from "../letters/answers";
 import type { LetterStatus } from "../db/schema";
 
@@ -11,6 +11,8 @@ type OnboardingLetter = {
   driveFileId: string;
   givenByManager: Answer[];
   pleaseCheck: string[];
+  /** Policy text at the end of it. */
+  policies: string[];
 };
 
 /** A record plus what our code works out from it. The LLM never works these out itself. */
@@ -34,6 +36,7 @@ export function toOnboardingRecord(
           driveFileId: latest.driveFinalFileId ?? latest.driveDraftFileId,
           givenByManager: latest.terms.givenByManager,
           pleaseCheck: latest.terms.pleaseCheck,
+          policies: latest.terms.policies?.map(describePolicy) ?? [],
         }
       : null,
     missing: listMissing(record),

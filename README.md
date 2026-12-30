@@ -151,6 +151,12 @@ Under "Try a question" on the Knowledge page, type a question and choose a count
 
 The question and those sections go to OpenRouter with zero data retention. Neither is logged. The limits, such as the minimum score, are in `lib/knowledge/search-rules.ts`.
 
+## Company policies in the chat
+
+Ask the agent what a policy says. It answers only from the policies on the Knowledge page, names the policy and the section, and says so when no policy covers the question.
+
+You can also ask it to add policy text to a letter. It names the exact sections and asks you first. The app then copies them word for word from the original Word file in Drive to the end of the letter, under "Company policies". The text stays in later versions until you ask to take it out. Sections with pictures, footnotes or tracked changes can't be copied. Links in the text are copied as plain words.
+
 ## Put it online
 
 The app runs on Render as a web service, in the same region as the database:

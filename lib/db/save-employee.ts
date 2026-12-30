@@ -85,7 +85,7 @@ export async function addAgentEvent(
   tx: Transaction,
   event: Pick<
     typeof agentEvent.$inferInsert,
-    "employeeId" | "letterId" | "kind" | "summary" | "decision" | "reason"
+    "employeeId" | "letterId" | "kind" | "summary" | "decision" | "reason" | "contextUsed"
   >,
 ) {
   await tx.insert(agentEvent).values(event);

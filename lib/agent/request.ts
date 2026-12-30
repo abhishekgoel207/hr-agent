@@ -2,6 +2,7 @@ import type { OpenTemplate } from "../letters/open-template";
 import type { Place } from "../letters/places";
 import type { EmployeeRecord } from "../db/employee-record";
 import type { Instruction, InstructionCard } from "../instructions/instruction";
+import type { OpenPolicy } from "../policies/open-policy";
 import type { ChatMessage } from "./chat";
 import type { TimeBudget } from "./time-budget";
 import { describePay, type Pay } from "../pay";
@@ -16,6 +17,8 @@ export type AgentRequest = {
   pleaseCheck: string[];
   /** Templates read in this request, by ID. They are forgotten afterwards. */
   templates: Map<string, OpenTemplate & { places: Place[] }>;
+  /** Policies whose sections were read in this request, by ID. */
+  policies: Map<string, OpenPolicy>;
   /** A second reader's mistakes are sent back only once. */
   hasCorrectedLetter: boolean;
   draftTries: number;
