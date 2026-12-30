@@ -4,9 +4,9 @@ import {
   employmentTypeNames,
   letterStatusNames,
 } from "@/lib/friendly-names";
-import { googleDocLink } from "@/lib/links";
 import { describePay } from "@/lib/pay";
 import { longDate } from "@/lib/today";
+import { LocalTime } from "./local-time";
 import { StatusLabel } from "./status-label";
 
 /** One person's saved details, as the database has them. Read-only. */
@@ -48,14 +48,15 @@ export function RecordCard({ record }: { record: OnboardingRecord }) {
             Version {letter.versionNo} ·{" "}
             {letterStatusNames[letter.status]} ·{" "}
             <a
-              href={googleDocLink(letter.driveFileId)}
+              href={letter.link}
               target="_blank"
               rel="noreferrer"
               className="font-medium underline"
             >
-              {letter.status === "draft" ? "Open draft" : "Open letter"}
+              {letter.status === "draft" ? "Open draft" : letter.sentAt ? "Open the letter that was sent" : "Open PDF"}
             </a>
           </p>
+          {letter.sentAt && <p className="mt-1">Sent on <LocalTime time={letter.sentAt} /></p>}
           {letter.policies.map((policy) => (
             <p key={policy} className="mt-1 wrap-anywhere text-gray-600">With {policy}</p>
           ))}
@@ -63,7 +64,7 @@ export function RecordCard({ record }: { record: OnboardingRecord }) {
       )}
       {acceptBy && (
         <div className="mt-3">
-          <h3 className="font-medium">Accept by</h3>
+          <h3 className="font-medium">{letter?.sentAt ? "Reply by" : "Accept by"}</h3>
           <p className="mt-1">{longDate(acceptBy)}</p>
         </div>
       )}

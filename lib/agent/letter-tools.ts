@@ -19,6 +19,7 @@ import { describeText, type Paragraph } from "../letters/word-letter";
 import { googleDocLink } from "../links";
 import { longDate, longMoment, today } from "../today";
 import { draftQuestion, isConfirmed } from "./confirmations";
+import { approvalQuestion } from "./approval-tools";
 import { DRAFTING_TIME_LIMIT_MS, MAX_DRAFT_TRIES } from "./limits";
 import { toOnboardingRecord } from "./missing-details";
 import { chooseLetterPolicies } from "./policy-text";
@@ -246,7 +247,7 @@ async function createLetter(request: AgentRequest, report: Report, input: DraftI
   }
   if (!result.ok) return { refused: result.reasons };
   await showRecord(request, report, person);
-  return describeDraft(request, result.draft);
+  return describeDraft(request, result.draft, (await findLatestLetter(person.id))?.id);
 }
 
 /** A new draft with the same terms and template was already agreed to when the last one was made. */
@@ -262,9 +263,12 @@ async function mayDraft(request: AgentRequest, person: EmployeeRecord, templateI
 function describeDraft(
   request: AgentRequest,
   { versionNo, isNew, terms, templateUsed, driveFileId }: Draft,
+  letterId: string | undefined,
 ) {
   if (isNew) request.saved.push(`${terms.fromRecord.name}: letter version ${versionNo} (draft)`);
   request.pleaseCheck = terms.pleaseCheck;
+  // The agent asks next whether it is ready for approval.
+  if (letterId) isConfirmed(approvalQuestion(letterId), request.id, false);
   return {
     version: versionNo,
     ...(!isNew && { note: "Neither the details nor the template changed, so this is the draft from before." }),
@@ -279,6 +283,9 @@ function describeDraft(
 
 function checkReady(record: EmployeeRecord): string[] {
   const { missing, acceptBy, status } = toOnboardingRecord(record, undefined);
+  if (status === "pending_approval") {
+    return ["This letter is waiting for the manager's button. They need to press Ask for changes under Waiting for you before a new version can be made."];
+  }
   if (status !== "draft") {
     return [`This person's status is "${status}". A letter can only be drafted while it is "draft".`];
   }

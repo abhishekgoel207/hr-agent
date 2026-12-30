@@ -12,9 +12,11 @@ import {
   type SavedTerms,
   type TemplateUsed,
 } from "../db/letters";
+import { withChanges, type ProposedChanges } from "../db/proposed-changes";
 import { databaseCode } from "../postgres/errors";
 import { addPolicyText, type PolicyText } from "../policies/add-policy-text";
 import { describeNewer, type AddedPolicy } from "../policies/open-policy";
+import { addExtraTerms } from "./add-extra-terms";
 import type { Answer } from "./answers";
 import { findBlanks, isBlank } from "./blanks";
 import type { OpenTemplate } from "./open-template";
@@ -33,6 +35,10 @@ export type DraftRequest = {
   answers: Answer[];
   /** The policy text at the end, and which of it the last version didn't have. */
   policies: { texts: PolicyText[]; added: AddedPolicy[]; isNew: AddedPolicy[] };
+  /** Terms at the end that no template or policy has. */
+  extraTerms?: string[];
+  /** New terms that count only once this version is approved. The record keeps the old ones. */
+  proposedChanges?: ProposedChanges;
   changeSummary?: string;
   /** The last draft was filled in wrongly, so it can't be returned again. */
   fixesLastDraft: boolean;
@@ -76,8 +82,9 @@ export async function draftLetter(
   }
 }
 
-async function draft(record: EmployeeRecord, request: DraftRequest): Promise<DraftResult> {
-  const { opened, answers, policies, onStep } = request;
+async function draft(saved: EmployeeRecord, request: DraftRequest): Promise<DraftResult> {
+  const { opened, answers, policies, onStep, extraTerms = [], proposedChanges } = request;
+  const record = withChanges(saved, proposedChanges ?? null);
   onStep("Filling in the letter…");
   const now = await readTemplate(opened.template);
   if (!now.ok) return refuse(now.reason);
@@ -86,7 +93,7 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
   }
 
   const latest = await findLatestLetter(record.id);
-  if (latest && !request.fixesLastDraft && isUnchanged(latest, record, opened, answers, policies.added) && (await isInDrive(latest))) {
+  if (latest && !request.fixesLastDraft && isUnchanged(latest, record, opened, answers, policies.added, extraTerms) && (await isInDrive(latest))) {
     return { ok: true, draft: toDraft(latest) };
   }
 
@@ -104,7 +111,7 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
   const mistakes = review.ok ? review.data.problems.filter(({ kind }) => kind === "filling_mistake") : [];
   if (mistakes.length > 0 && !request.isSecondTry) return { ok: false, mistakes };
 
-  const letter = await tryToAddPolicies(filled, policies.texts);
+  const letter = await tryToAddPolicies(await addExtraTerms(filled, extraTerms), policies.texts);
   if (!letter) return refuse("The policy text couldn't be copied exactly, so no letter was saved. Tell the manager that this policy's Word file may have an unusual layout.");
 
   const terms: SavedTerms = {
@@ -113,6 +120,8 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
     letterDate,
     places: request.places,
     policies: policies.added,
+    ...(extraTerms.length > 0 && { extraTerms }),
+    passedReview: review.ok && mistakes.length === 0,
     pleaseCheck: [
       ...(review.ok
         ? review.data.problems.map(({ problem }) => problem)
@@ -135,7 +144,7 @@ async function draft(record: EmployeeRecord, request: DraftRequest): Promise<Dra
 
   const templateUsed = describeTemplate(request);
   const made = { versionNo, terms, templateUsed, driveFileId: file.fileId, isNew: true };
-  return save(record, made, latest ? request.changeSummary || "A new version was asked for" : null, policies.isNew);
+  return save(saved, made, latest ? request.changeSummary || "A new version was asked for" : null, policies.isNew, proposedChanges);
 }
 
 function describeTemplate({ opened: { template, current }, whyChosen }: DraftRequest): TemplateUsed {
@@ -217,6 +226,7 @@ export function isUnchanged(
   { template, current }: OpenTemplate,
   answers: Answer[],
   policies: AddedPolicy[],
+  extraTerms: string[] = [],
 ): boolean {
   const now = readTerms(record);
   const listPolicies = (some: AddedPolicy[]) =>
@@ -228,7 +238,8 @@ export function isUnchanged(
     latest.templateUsed.fingerprint === current.fingerprint &&
     hasSameTerms(latest, now) &&
     list(latest.terms.givenByManager) === list(answers) &&
-    listPolicies(latest.terms.policies ?? []) === listPolicies(policies)
+    listPolicies(latest.terms.policies ?? []) === listPolicies(policies) &&
+    (latest.terms.extraTerms ?? []).join("\n") === extraTerms.join("\n")
   );
 }
 
@@ -255,6 +266,7 @@ async function save(
   draft: Draft,
   changeSummary: string | null,
   newPolicies: AddedPolicy[],
+  proposedChanges: ProposedChanges | undefined,
 ): Promise<DraftResult> {
   try {
     return await getDb().transaction(async (tx) => {
@@ -265,7 +277,7 @@ async function save(
       }
       const { versionNo, terms, templateUsed, driveFileId } = draft;
       await addLetter(tx, {
-        ...{ employeeId: record.id, versionNo, terms, templateUsed, changeSummary },
+        ...{ employeeId: record.id, versionNo, terms, templateUsed, changeSummary, proposedChanges },
         driveDraftFileId: driveFileId,
       }, newPolicies);
       return { ok: true, draft };

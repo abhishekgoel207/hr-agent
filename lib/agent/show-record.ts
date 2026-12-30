@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { readEmployee, type EmployeeRecord } from "../db/employee-record";
-import { findLatestLetter } from "../db/letters";
+import { findCurrentLetter } from "../db/letters";
 import { toOnboardingRecord, type OnboardingRecord } from "./missing-details";
 import type { AgentRequest } from "./request";
+import { listActivity } from "../waiting/list-activity";
 import type { Report } from "./run-tool";
 
 export const NOBODY = "There is nobody with this ID. Use find_employee.";
@@ -20,7 +21,7 @@ export async function showRecord(
 ): Promise<OnboardingRecord> {
   // From here on, only the standing instructions for this person count.
   request.person = saved;
-  const record = toOnboardingRecord(saved, await findLatestLetter(saved.id));
-  report({ type: "record", record });
+  const record = toOnboardingRecord(saved, await findCurrentLetter(saved.id));
+  report({ type: "record", record, activity: await listActivity(saved.id) });
   return record;
 }

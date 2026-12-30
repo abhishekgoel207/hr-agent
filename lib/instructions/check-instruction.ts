@@ -82,7 +82,7 @@ async function findNames(wording: string): Promise<string[]> {
 }
 
 /** An amount has a currency, a word such as "lakh", or at least four digits that aren't a year. */
-function findAmounts(wording: string): string[] {
+export function findAmounts(wording: string): string[] {
   const hasAmount =
     /(₹|\$|\b(INR|USD|Rs\.?|rupees|dollars))\s*\d|\d[\d,.]*\s*(INR|USD|rupees|dollars|lakhs?|lacs?|crores?|k|LPA)\b|\b\d{1,3}(,\d{2,3})+\b|\b(?!(?:19|20)\d\d\b)\d{4,}\b/i.test(wording);
   return hasAmount ? ["It contains a pay amount. Those can't be saved."] : [];

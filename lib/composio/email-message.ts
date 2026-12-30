@@ -1,25 +1,58 @@
-export type Email = { to: string; subject: string; text: string };
+export type Email = {
+  to: string;
+  subject: string;
+  text: string;
+  /** Travels hidden inside the email, so that it can be found again in the Sent folder. */
+  marker?: string;
+  /** The email it answers, by the ID that mail programs use. */
+  inReplyTo?: string | null;
+  attachment?: { name: string; type: string; content: Uint8Array };
+};
 
-/**
- * Packs a plain text email the way Gmail's send call expects it. There is no
- * From line: Gmail fills in the mailbox that sends it.
- */
-export function packEmail({ to, subject, text }: Email): string {
+export const MARKER_HEADER = "X-HR-Agent-Id";
+
+/** Packs a plain text email the way Gmail's send call expects it. */
+export function packEmail(email: Email): string {
+  return Buffer.from(writeEmail(email)).toString("base64url");
+}
+
+/** Writes an email as it travels. There is no From line: Gmail fills in the mailbox that sends it. */
+export function writeEmail({ to, subject, text, marker, inReplyTo, attachment }: Email): string {
   // A line break here could slip in more headers, such as a hidden copy.
-  if (/[\r\n]/.test(to)) {
-    throw new Error("The address an email goes to can't contain a line break.");
+  if ([to, marker, inReplyTo].some((value) => value && /[\r\n]/.test(value))) {
+    throw new Error("An email's address or ID can't contain a line break.");
   }
-
-  const message = [
+  const headers = [
     `To: ${to}`,
     `Subject: ${encodeSubject(subject)}`,
+    ...(marker ? [`${MARKER_HEADER}: ${marker}`] : []),
+    ...(inReplyTo ? [`In-Reply-To: ${inReplyTo}`, `References: ${inReplyTo}`] : []),
     "MIME-Version: 1.0",
+  ];
+  const words = [
     "Content-Type: text/plain; charset=utf-8",
     "Content-Transfer-Encoding: base64",
     "",
     ...splitEvery(76, toBase64(text)),
+  ];
+  if (!attachment) return [...headers, ...words].join("\r\n");
+
+  const border = `hr-agent-${marker ?? "message"}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/mixed; boundary="${border}"`,
+    "",
+    `--${border}`,
+    ...words,
+    `--${border}`,
+    `Content-Type: ${attachment.type}`,
+    `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.name).replaceAll("'", "%27")}`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    ...splitEvery(76, Buffer.from(attachment.content).toString("base64")),
+    `--${border}--`,
+    "",
   ].join("\r\n");
-  return Buffer.from(message).toString("base64url");
 }
 
 /** Headers can only hold plain English letters, so a subject travels encoded, in short pieces. */

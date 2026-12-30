@@ -22,9 +22,11 @@ Copy `.env.example` to `.env.local` and fill in the values:
 - `HR_MAILBOX_EMAIL`: the Gmail address that the app sends from.
 - `COMPOSIO_GMAIL_ACCOUNT_ID`: leave this empty until you connect the mailbox.
 - `TEST_EMAIL`: the address that test emails go to.
-- `APP_URL`: the app's address on Render, starting with `https://`. Only `npm run composio:listen` uses it.
+- `APP_URL`: the app's address on Render, starting with `https://`. `npm run composio:listen` and the links in alerts use it.
 - `COMPOSIO_WEBHOOK_SECRET` and `COMPOSIO_TRIGGER_ID`: leave these empty. `npm run composio:listen` fills them in.
-- `MANAGER_EMAIL`: the Google account that can read the offer letters and the uploaded documents, and edit the letter templates. Only `npm run composio:connect-drive` uses it.
+- `MANAGER_EMAIL`: the Google account that can read the offer letters and the uploaded documents, and edit the letter templates. Alerts about approvals and replies go there too.
+- `MANAGER_NAME`: that person's name. Approvals are recorded under it.
+- `TEST_RECIPIENTS`: the only addresses that the app may email as candidates, with commas between them. Use inboxes of your own. If it is empty, no candidate gets an email.
 - `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID` and `DRIVE_TEMPLATES_FOLDER_ID`: leave these empty. `npm run composio:connect-drive` fills them in.
 - `OPENROUTER_API_KEY`: a key from [OpenRouter](https://openrouter.ai/settings/keys), the service that runs the AI models. Give it a small spending limit.
 - `LLM_MODEL`: the model that answers questions, by its OpenRouter name, such as `z-ai/glm-5.3`.
@@ -38,6 +40,7 @@ Git ignores `.env.local`, so it stays on your computer.
 ```bash
 npm run db:migrate   # creates or updates the tables
 npm run db:seed      # loads 10 made-up people, safe to run again
+npm run manager:create   # adds the manager from MANAGER_NAME and MANAGER_EMAIL, safe to run again
 ```
 
 To view and edit rows, run `npm run db:studio` and open https://local.drizzle.studio in Chrome. If the page can't connect, click the icon to the left of the web address and turn on "Apps on device".
@@ -82,7 +85,7 @@ npm run composio:connect-drive
 
 The app can only reach files it made itself, and nothing else in that Drive. If you later use your own Google app instead of Composio's, that app can't reach these folders and letters.
 
-The content of a letter or document goes straight to Google. Composio only sees its name and folder. Templates are the exception: when the app reads one, the file passes through Composio. Keep personal details out of templates.
+What the app saves in Drive goes straight to Google, and Composio only sees its name and folder. What the app reads from Drive passes through Composio, because Composio offers no other way: templates, policies, and the PDF of each letter that is sent for approval, with the pay in it.
 
 The command is safe to run again. It finds its folders even if you rename them, and tells you if anyone else has access. If the manager changes, update `MANAGER_EMAIL` and run it again. Then remove the previous manager with each folder's Share button in Google Drive.
 
@@ -132,12 +135,46 @@ Drafts are Google Docs in `Offer letters - drafts`. A new version replaces the e
 
 ## Talk to the agent
 
-On the Agent page, ask in plain words to onboard someone. The agent finds or creates the person's record, asks for what is missing and saves it. When nothing is missing, it asks before drafting the joining letter. It can't approve or send letters yet.
+On the Agent page, ask in plain words to onboard someone. The agent finds or creates the person's record, asks for what is missing and saves it. When nothing is missing, it asks before drafting the joining letter. When the draft is right, it asks whether it is ready for your approval.
 
 - It works from `skills/hr-offer-management/SKILL.md`, which it reads on every request.
 - The rules that matter are in code, in `lib/agent`, and not only in its instructions. For example, only a draft can be changed, and pay is saved only after a reply has repeated it in full.
 - The chat isn't stored. After a refresh, write "Continue with" and the person's name.
 - Messages and records go to OpenRouter with zero data retention. Messages, names and pay are never logged.
+
+## Approve and send letters
+
+"Waiting for you" on the Agent page lists everything that only you can settle. Only its buttons decide. Typing "approved" in the chat, or answering an alert, does nothing.
+
+- A request shows one exact PDF and the email that goes with it. "Approve and send" copies that PDF to `Offer letters - final` and emails it, with no AI in between. If the letter, the record or the file changed since the request, nothing happens and you are told why.
+- "Ask for changes" puts the letter back to a draft, and the agent picks up your comment in the chat.
+- While a request waits, the person's details can't be changed.
+- Each email is marked before Gmail is called, and carries a hidden ID. If it isn't clear whether it went out, the app looks for that ID in the Sent folder. "Send again" does the same first, so nothing goes out twice.
+- Emails to candidates only go to the addresses in `TEST_RECIPIENTS`. This stays until the app has real sign-in.
+
+The code is in `lib/approvals` and `lib/outbound`.
+
+## Candidates' replies
+
+A reply to a letter wakes the agent. It checks that the address is on record and that Gmail confirms it, reads only the new text, and lists what the person wants. Our code then decides what happens:
+
+| Reply | What happens |
+| --- | --- |
+| A clear yes | The letter and the person become Accepted, a copy of the reply goes to the final folder, and you get an alert |
+| A yes after the accept-by date | It waits for your button |
+| No | The person becomes Declined |
+| A policy question | An answer from the policies for their country, checked by a second AI call |
+| Existing policy text, or the spelling of their own name | A new version goes out without you |
+| Any other change, such as pay, start date or extra days off | A new version and its email are prepared, and wait for your button |
+| Anything else that needs a person | It waits for your answer |
+
+- Code decides whether a new version may go out alone, by comparing it with the last one you approved.
+- New terms stay on the prepared version. The record changes only when you approve.
+- The agent sends one person at most 3 emails a day by itself. After that, its text waits for you.
+- An email can't approve anything or change the agent's rules. If one tries, the agent does nothing and tells you.
+- Emails are handled one at a time. After 3 failed tries, you see the problem. "Check for new replies" also finds emails that arrived while the app was asleep.
+
+The app keeps what a reply asked for, with the exact words it relies on, but not the whole email. The new text goes to OpenRouter with zero data retention and is never logged. The code is in `lib/replies` and `lib/changes`.
 
 ## Standing instructions
 
@@ -170,6 +207,7 @@ The app runs on Render as a web service, in the same region as the database:
 | `CONTEXT_DATABASE_URL` | The same internal address, with the database name at the end changed to `hr_context` |
 | `APP_PASSWORD` | The shared password |
 | `COMPOSIO_API_KEY`, `COMPOSIO_USER_ID`, `COMPOSIO_GMAIL_ACCOUNT_ID`, `HR_MAILBOX_EMAIL`, `TEST_EMAIL` | The same values as in `.env.local` |
+| `APP_URL`, `MANAGER_EMAIL`, `MANAGER_NAME`, `TEST_RECIPIENTS` | The same values as in `.env.local` |
 | `COMPOSIO_WEBHOOK_SECRET`, `COMPOSIO_TRIGGER_ID` | The values that `npm run composio:listen` writes into `.env.local` |
 | `COMPOSIO_DRIVE_ACCOUNT_ID`, `DRIVE_DRAFTS_FOLDER_ID`, `DRIVE_FINAL_FOLDER_ID`, `DRIVE_KNOWLEDGE_FOLDER_ID`, `DRIVE_TEMPLATES_FOLDER_ID` | The values that `npm run composio:connect-drive` writes into `.env.local` |
 | `OPENROUTER_API_KEY`, `LLM_MODEL` | The same values as in `.env.local` |
@@ -190,4 +228,4 @@ npm run composio:listen
 
 The command is safe to run again. If the Composio project already sends its events somewhere else, it asks before replacing that address. Run it again after connecting the mailbox again, because a trigger belongs to one connection.
 
-The app saves the sender, subject and times, never the body. Composio keeps its own copy of each email, body included, for up to a year.
+For each email, the app saves the sender and the times, never the subject or body. Composio keeps its own copy of each email, body included, for up to a year.

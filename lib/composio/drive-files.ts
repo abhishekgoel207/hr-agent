@@ -1,7 +1,10 @@
 import { callDrive } from "./drive";
 import { callGoogle } from "./google-call";
 import { drive } from "./google-services";
+import { readText } from "./read-text";
 import { withTimeLimit } from "./time-limit";
+
+export const PDF_FILE = "application/pdf";
 
 /** What Drive knows about a file right now. Only Word files and the like have the last two. */
 export type FileInfo = {
@@ -27,9 +30,19 @@ export async function getFileInfo(accountId: string, fileId: string): Promise<Fi
 }
 
 /** Downloads a file. Composio fetches it and hands over a link that soon expires. */
-export async function downloadFile(
+export function downloadFile(accountId: string, fileId: string): Promise<Uint8Array<ArrayBuffer>> {
+  return fetchContent(accountId, `files/${encodeURIComponent(fileId)}`, { alt: "media" });
+}
+
+/** Has Drive make a PDF of a Google Doc. This too comes through Composio, because Drive offers no other way. */
+export function exportPdf(accountId: string, fileId: string): Promise<Uint8Array<ArrayBuffer>> {
+  return fetchContent(accountId, `files/${encodeURIComponent(fileId)}/export`, { mimeType: PDF_FILE });
+}
+
+async function fetchContent(
   accountId: string,
-  fileId: string,
+  path: string,
+  query: Record<string, string>,
 ): Promise<Uint8Array<ArrayBuffer>> {
   return withTimeLimit(async (signal) => {
     const { fileUrl } = await callGoogle(
@@ -37,8 +50,8 @@ export async function downloadFile(
       accountId,
       {
         method: "GET",
-        url: `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`,
-        query: { alt: "media" },
+        url: `https://www.googleapis.com/drive/v3/${path}`,
+        query,
       },
       signal,
     );
@@ -72,4 +85,33 @@ export async function preventResharing(accountId: string, fileId: string): Promi
     query: { fields: "id" },
     body: { writersCanShare: false },
   });
+}
+
+/**
+ * Copies a file inside Drive, so its content never leaves Google. The label
+ * finds the copy again, so a second try doesn't make another one.
+ */
+export async function copyFileOnce(
+  accountId: string,
+  fileId: string,
+  { name, folderId, label }: { name: string; folderId: string; label: string },
+): Promise<string> {
+  const found = (await callDrive(accountId, {
+    method: "GET",
+    path: "files",
+    query: {
+      q: `appProperties has { key='hrAgentCopy' and value='${label}' } and '${folderId}' in parents and trashed = false`,
+      fields: "files(id)",
+      pageSize: "1",
+    },
+  })) as { files?: { id: string }[] };
+  if (found.files?.[0]) return found.files[0].id;
+
+  const copy = await callDrive(accountId, {
+    method: "POST",
+    path: `files/${encodeURIComponent(fileId)}/copy`,
+    query: { fields: "id" },
+    body: { name, parents: [folderId], appProperties: { hrAgentCopy: label } },
+  });
+  return readText(copy, "id");
 }

@@ -1,0 +1,1303 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "49b59760-61e7-4e38-8c3a-58175c236dd3",
+  "prevIds": [
+    "9cb68e58-7284-44cc-9183-f25d247bf70e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "inbound_state"
+      ],
+      "writes": [
+        "s|enum|public.inbound_state",
+        "n|enum|public.inbound_state",
+        "e|enum|public.inbound_state",
+        "n|type|public.inbound_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "outbound_purpose"
+      ],
+      "writes": [
+        "s|enum|public.outbound_purpose",
+        "n|enum|public.outbound_purpose",
+        "e|enum|public.outbound_purpose",
+        "n|type|public.outbound_purpose"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "outbound_state"
+      ],
+      "writes": [
+        "s|enum|public.outbound_state",
+        "n|enum|public.outbound_state",
+        "e|enum|public.outbound_state",
+        "n|type|public.outbound_state"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "action_result"
+      ],
+      "writes": [
+        "s|enum|public.action_result"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "action_type"
+      ],
+      "writes": [
+        "s|enum|public.action_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "agent_event_kind"
+      ],
+      "writes": [
+        "s|enum|public.agent_event_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "inbound_email"
+      ],
+      "writes": [
+        "s|tbl|public.inbound_email",
+        "n|tbl|public.inbound_email",
+        "e|tbl|public.inbound_email",
+        "n|rel|public.inbound_email",
+        "n|type|public.inbound_email",
+        "n|rel|public.inbound_email_pkey",
+        "n|rel|public.inbound_email_gmail_message_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.inbound_state"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "outbound_email"
+      ],
+      "writes": [
+        "s|tbl|public.outbound_email",
+        "n|tbl|public.outbound_email",
+        "e|tbl|public.outbound_email",
+        "n|rel|public.outbound_email",
+        "n|type|public.outbound_email",
+        "n|rel|public.outbound_email_pkey",
+        "n|rel|public.outbound_email_key_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.outbound_purpose",
+        "n|enum|public.outbound_state"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "connection_check"
+      ],
+      "writes": [
+        "s|tbl|public.connection_check",
+        "n|tbl|public.connection_check",
+        "e|tbl|public.connection_check",
+        "n|rel|public.connection_check",
+        "n|type|public.connection_check"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "agent_event",
+        "action_details"
+      ],
+      "writes": [
+        "s|col|public.agent_event.action_details",
+        "n|col|public.agent_event.action_details",
+        "e|col|public.agent_event.action_details"
+      ],
+      "reads": [
+        "n|tbl|public.agent_event",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "agent_event",
+        "action_claimed_at"
+      ],
+      "writes": [
+        "s|col|public.agent_event.action_claimed_at",
+        "n|col|public.agent_event.action_claimed_at",
+        "e|col|public.agent_event.action_claimed_at"
+      ],
+      "reads": [
+        "n|tbl|public.agent_event",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "drive_pdf_file_id"
+      ],
+      "writes": [
+        "s|col|public.letter.drive_pdf_file_id",
+        "n|col|public.letter.drive_pdf_file_id",
+        "e|col|public.letter.drive_pdf_file_id"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "pdf_fingerprint"
+      ],
+      "writes": [
+        "s|col|public.letter.pdf_fingerprint",
+        "n|col|public.letter.pdf_fingerprint",
+        "e|col|public.letter.pdf_fingerprint"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "candidate_email"
+      ],
+      "writes": [
+        "s|col|public.letter.candidate_email",
+        "n|col|public.letter.candidate_email",
+        "e|col|public.letter.candidate_email"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "proposed_changes"
+      ],
+      "writes": [
+        "s|col|public.letter.proposed_changes",
+        "n|col|public.letter.proposed_changes",
+        "e|col|public.letter.proposed_changes"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "gmail_message_id"
+      ],
+      "writes": [
+        "s|col|public.letter.gmail_message_id",
+        "n|col|public.letter.gmail_message_id",
+        "e|col|public.letter.gmail_message_id"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "letter",
+        "gmail_thread_id"
+      ],
+      "writes": [
+        "s|col|public.letter.gmail_thread_id",
+        "n|col|public.letter.gmail_thread_id",
+        "e|col|public.letter.gmail_thread_id"
+      ],
+      "reads": [
+        "n|tbl|public.letter",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "inbound_email"
+      ],
+      "writes": [
+        "s|fk|public.inbound_email.inbound_email_employee_id_employee_id_fkey",
+        "n|fk|public.inbound_email.inbound_email_employee_id_employee_id_fkey",
+        "e|fk|public.inbound_email.inbound_email_employee_id_employee_id_fkey",
+        "n|con|public.inbound_email.inbound_email_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inbound_email",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.inbound_email.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "outbound_email"
+      ],
+      "writes": [
+        "s|fk|public.outbound_email.outbound_email_employee_id_employee_id_fkey",
+        "n|fk|public.outbound_email.outbound_email_employee_id_employee_id_fkey",
+        "e|fk|public.outbound_email.outbound_email_employee_id_employee_id_fkey",
+        "n|con|public.outbound_email.outbound_email_employee_id_employee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.outbound_email",
+        "n|sch|public",
+        "n|tbl|public.employee",
+        "n|sch|public",
+        "n|col|public.outbound_email.employee_id",
+        "n|col|public.employee.id",
+        "e|uniqueness|public.employee.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "outbound_email"
+      ],
+      "writes": [
+        "s|fk|public.outbound_email.outbound_email_letter_id_letter_id_fkey",
+        "n|fk|public.outbound_email.outbound_email_letter_id_letter_id_fkey",
+        "e|fk|public.outbound_email.outbound_email_letter_id_letter_id_fkey",
+        "n|con|public.outbound_email.outbound_email_letter_id_letter_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.outbound_email",
+        "n|sch|public",
+        "n|tbl|public.letter",
+        "n|sch|public",
+        "n|col|public.outbound_email.letter_id",
+        "n|col|public.letter.id",
+        "e|uniqueness|public.letter.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "inbound_email",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "outbound_email",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "inbound_state",
+        "values": [
+          "waiting",
+          "working",
+          "done",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "outbound_purpose",
+        "values": [
+          "letter",
+          "alert",
+          "automatic_reply",
+          "approved_reply"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "outbound_state",
+        "values": [
+          "ready",
+          "sending",
+          "sent",
+          "unclear",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_event",
+        "name": "action_details",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "agent_event",
+        "name": "action_claimed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "gmail_message_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "gmail_thread_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "sender",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "employee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "state",
+        "type": "inbound_state",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'waiting'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "tries",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "drive_pdf_file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "pdf_fingerprint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "candidate_email",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "proposed_changes",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "gmail_message_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "letter",
+        "name": "gmail_thread_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "employee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "letter_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "purpose",
+        "type": "outbound_purpose",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "recipient",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "subject",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "gmail_thread_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "in_reply_to",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "context_used",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "state",
+        "type": "outbound_state",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ready'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "gmail_message_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "message_id_header",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "inbound_email_employee_id_employee_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "employee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "employee",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_employee_id_employee_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "employee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "employee",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_letter_id_letter_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "letter_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "letter",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "inbound_email_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "inbound_email_gmail_message_id_key",
+        "nameExplicit": false,
+        "columns": [
+          "gmail_message_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_key_key",
+        "nameExplicit": false,
+        "columns": [
+          "key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "inbound_email_gmail_message_id_not_blank",
+        "value": "\"gmail_message_id\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inbound_email",
+        "name": "inbound_email_sender_not_blank",
+        "value": "\"sender\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_key_not_blank",
+        "value": "\"key\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_recipient_not_blank",
+        "value": "\"recipient\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_subject_not_blank",
+        "value": "\"subject\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "outbound_email",
+        "name": "outbound_email_body_not_blank",
+        "value": "\"body\" ~ '\\S'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"connection_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"gmail_message_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"gmail_thread_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"sender\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"subject\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"sent_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"connection_check\",\"received_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"connection_check\",\"connection_check_pkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"action_result\"]",
+      "set": {
+        "values": [
+          "approved",
+          "changes_requested",
+          "declined",
+          "more_time",
+          "withdraw",
+          "done",
+          "replaced"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"action_type\"]",
+      "set": {
+        "values": [
+          "approve_letter",
+          "approve_change",
+          "deadline_choice",
+          "approve_withdrawal",
+          "approve_memory",
+          "fix_problem",
+          "late_acceptance",
+          "answer_question"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"agent_event_kind\"]",
+      "set": {
+        "values": [
+          "started",
+          "letter_drafted",
+          "letter_sent",
+          "candidate_reply",
+          "decision",
+          "reminder",
+          "status_change",
+          "email_sent",
+          "problem"
+        ]
+      }
+    }
+  ]
+}

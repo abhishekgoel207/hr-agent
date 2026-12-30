@@ -1,9 +1,11 @@
-import type { ReceivedEmail } from "@/lib/db/received-emails";
+import type { InboundEmail } from "@/lib/db/inbound-emails";
 import { LocalTime } from "./local-time";
 
-const labels = ["Sender", "Subject", "Sent", "Received", "Delay (minutes)"];
+const labels = ["Sender", "Result", "Sent", "Received", "Delay (minutes)"];
 
-export function ReceivedEmailTable({ emails }: { emails: ReceivedEmail[] }) {
+const stateNames = { waiting: "Waiting", working: "Being handled", done: "Handled", failed: "Failed" };
+
+export function ReceivedEmailTable({ emails }: { emails: InboundEmail[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
@@ -26,12 +28,12 @@ export function ReceivedEmailTable({ emails }: { emails: ReceivedEmail[] }) {
   );
 }
 
-function EmailRow({ email }: { email: ReceivedEmail }) {
+function EmailRow({ email }: { email: InboundEmail }) {
   return (
     <tr className="border-b border-gray-200 align-top">
       <td className="min-w-40 py-3 pr-4 break-words">{email.sender}</td>
       <td className="min-w-40 py-3 pr-4 break-words">
-        {email.subject || "(no subject)"}
+        {email.outcome ?? stateNames[email.state]}
       </td>
       <td className="py-3 pr-4 whitespace-nowrap">
         <LocalTime time={email.sentAt.toISOString()} />
@@ -44,6 +46,6 @@ function EmailRow({ email }: { email: ReceivedEmail }) {
   );
 }
 
-function delayInMinutes({ sentAt, receivedAt }: ReceivedEmail): string {
+function delayInMinutes({ sentAt, receivedAt }: InboundEmail): string {
   return ((receivedAt.getTime() - sentAt.getTime()) / 60_000).toFixed(1);
 }

@@ -2,14 +2,14 @@ import "server-only";
 import type { VerifyWebhookResult } from "@composio/core";
 import { NEW_EMAIL_TRIGGER } from "./gmail-trigger";
 import { readText } from "./read-text";
+import { addressIn } from "./sender-check";
 import { getSetting } from "./settings";
 
-/** What we keep about an email. The event also holds the body, which is left behind here. */
+/** What we keep about an email. The event also holds the subject and body, which are left behind here. */
 type ReceivedEmail = {
   gmailMessageId: string;
   gmailThreadId: string;
   sender: string;
-  subject: string;
   sentAt: Date;
 };
 
@@ -26,9 +26,7 @@ export function readReceivedEmail(
   return {
     gmailMessageId: readText(message, "id"),
     gmailThreadId: readText(message, "thread_id"),
-    sender,
-    // An email can have no subject.
-    subject: String(message.subject ?? ""),
+    sender: addressIn(sender),
     sentAt: readTime(readText(message, "message_timestamp")),
   };
 }
@@ -49,12 +47,6 @@ function isFromOurTrigger({ payload, rawPayload }: VerifyWebhookResult) {
 function isSentByHrMailbox(sender: string, labels: unknown): boolean {
   if (Array.isArray(labels) && labels.includes("SENT")) return true;
   return addressIn(sender) === getSetting("HR_MAILBOX_EMAIL").toLowerCase();
-}
-
-/** The address in a sender such as "Asha Rao <asha@example.com>". */
-function addressIn(sender: string): string {
-  const [, address = sender] = /<([^<>]+)>\s*$/.exec(sender) ?? [];
-  return address.trim().toLowerCase();
 }
 
 function readTime(text: string): Date {

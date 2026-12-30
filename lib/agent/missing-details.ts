@@ -3,12 +3,17 @@ import type { EmployeeRecord } from "../db/employee-record";
 import { describePolicy, type SavedLetter } from "../db/letters";
 import type { Answer } from "../letters/answers";
 import type { LetterStatus } from "../db/schema";
+import { driveFileLink, googleDocLink } from "../links";
 
 /** What the card and the agent show about a letter. */
 type OnboardingLetter = {
   versionNo: number;
   status: LetterStatus;
   driveFileId: string;
+  /** Opens the PDF once there is one, and the draft before that. */
+  link: string;
+  /** Only for the version that the candidate has. */
+  sentAt: string | null;
   givenByManager: Answer[];
   pleaseCheck: string[];
   /** Policy text at the end of it. */
@@ -33,7 +38,9 @@ export function toOnboardingRecord(
       ? {
           versionNo: latest.versionNo,
           status: latest.status,
-          driveFileId: latest.driveFinalFileId ?? latest.driveDraftFileId,
+          driveFileId: latest.driveDraftFileId,
+          link: readLink(latest),
+          sentAt: latest.sentAt?.toISOString() ?? null,
           givenByManager: latest.terms.givenByManager,
           pleaseCheck: latest.terms.pleaseCheck,
           policies: latest.terms.policies?.map(describePolicy) ?? [],
@@ -42,6 +49,11 @@ export function toOnboardingRecord(
     missing: listMissing(record),
     acceptBy: hasStarted(record) ? null : acceptBy(record),
   };
+}
+
+function readLink({ status, driveFinalFileId, drivePdfFileId, driveDraftFileId }: SavedLetter): string {
+  const pdf = driveFinalFileId ?? drivePdfFileId;
+  return pdf && status !== "draft" ? driveFileLink(pdf) : googleDocLink(driveDraftFileId);
 }
 
 /** What a letter still needs. Names are always there, because nobody is added without them. */

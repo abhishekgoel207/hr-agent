@@ -83,7 +83,7 @@ const sizes: Record<string, number> = {
 };
 
 /** Every number in a text, with "5 lakh" read as 500000. */
-function listNumbers(text: string): number[] {
+export function listNumbers(text: string): number[] {
   return [...text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*([a-z]+)?/gi)].map(([, digits, word]) => {
     const number = Number(digits.replaceAll(",", ""));
     return Math.round(number * (sizes[word?.toLowerCase()] ?? 1) * 100) / 100;

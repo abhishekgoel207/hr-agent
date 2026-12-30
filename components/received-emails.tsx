@@ -1,7 +1,7 @@
 import { inspect } from "node:util";
 import { io } from "next/cache";
 import { missingSettings, receivingSettings } from "@/lib/composio/settings";
-import { listReceivedEmails } from "@/lib/db/received-emails";
+import { listInbound } from "@/lib/db/inbound-emails";
 import { EmptyMessage } from "./empty-message";
 import { MissingSettings } from "./missing-settings";
 import { ReceivedEmailTable } from "./received-email-table";
@@ -48,7 +48,7 @@ async function EmailList() {
 /** Returns nothing if the database can't be reached. */
 async function tryToListEmails() {
   try {
-    return await listReceivedEmails();
+    return await listInbound();
   } catch (error) {
     // Terminal only. In development, console.error would also reach the browser.
     process.stderr.write(`Couldn't load received emails: ${inspect(error)}\n`);

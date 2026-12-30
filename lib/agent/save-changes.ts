@@ -100,7 +100,9 @@ async function readForChange(tx: Transaction, id: string): Promise<EmployeeRecor
   if (!record) throw new Refusal(["There is nobody with this ID. Use find_employee."]);
   if (record.status !== "draft") {
     throw new Refusal([
-      `This person's status is "${record.status}". Only a draft can be changed, so nothing about them can be changed here.`,
+      record.status === "pending_approval"
+        ? "Something about this person is waiting for the manager's button, so nothing can be changed now. Tell them to press Ask for changes, Decline or Suggest something else under Waiting for you first."
+        : `This person's status is "${record.status}". Only a draft can be changed, so nothing about them can be changed here.`,
     ]);
   }
   return record;

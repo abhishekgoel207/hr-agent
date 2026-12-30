@@ -21,6 +21,7 @@ export const agentEventKind = pgEnum("agent_event_kind", [
   "decision",
   "reminder",
   "status_change",
+  "email_sent",
   "problem",
 ]);
 
@@ -31,6 +32,8 @@ export const actionType = pgEnum("action_type", [
   "approve_withdrawal",
   "approve_memory",
   "fix_problem",
+  "late_acceptance",
+  "answer_question",
 ]);
 
 export const actionResult = pgEnum("action_result", [
@@ -40,6 +43,8 @@ export const actionResult = pgEnum("action_result", [
   "more_time",
   "withdraw",
   "done",
+  /** A newer request took its place. */
+  "replaced",
 ]);
 
 /** Important points in the agent's work. */
@@ -61,6 +66,10 @@ export const agentEvent = pgTable(
     contextUsed: jsonb("context_used"),
     actionNeeded: boolean("action_needed").notNull().default(false),
     actionType: actionType("action_type"),
+    /** What the card shows, and what its buttons need. */
+    actionDetails: jsonb("action_details"),
+    /** Set while a button is being handled, so that a second press can't start again. */
+    actionClaimedAt: moment("action_claimed_at"),
     actionResult: actionResult("action_result"),
     actionComment: text("action_comment"),
     actionByManagerId: uuid("action_by_manager_id").references(

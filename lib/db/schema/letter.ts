@@ -12,6 +12,7 @@ import {
 import { createdAt, id, moment, notBlank, updatedAt } from "../../postgres/columns";
 import { employee } from "./employee";
 import { manager } from "./manager";
+import type { ProposedChanges } from "../proposed-changes";
 
 export const letterStatus = pgEnum("letter_status", [
   "draft",
@@ -21,6 +22,8 @@ export const letterStatus = pgEnum("letter_status", [
   "replaced",
   "accepted",
 ]);
+
+export type CandidateEmail = { to: string; subject: string; body: string; /** The email it answers, for a new version. */ inReplyTo?: string | null };
 
 export type LetterStatus = (typeof letterStatus.enumValues)[number];
 
@@ -44,6 +47,15 @@ export const letter = pgTable(
     changeSummary: text("change_summary"),
     driveDraftFileId: text("drive_draft_file_id").notNull(),
     driveFinalFileId: text("drive_final_file_id"),
+    /** The exact PDF that is approved and sent. */
+    drivePdfFileId: text("drive_pdf_file_id"),
+    pdfFingerprint: text("pdf_fingerprint"),
+    /** The email that goes with it, approved together with the PDF. */
+    candidateEmail: jsonb("candidate_email").$type<CandidateEmail>(),
+    /** New terms that count only once this version is approved. */
+    proposedChanges: jsonb("proposed_changes").$type<ProposedChanges>(),
+    gmailMessageId: text("gmail_message_id"),
+    gmailThreadId: text("gmail_thread_id"),
     approvalBasis: approvalBasis("approval_basis"),
     approvedByManagerId: uuid("approved_by_manager_id").references(
       () => manager.id,

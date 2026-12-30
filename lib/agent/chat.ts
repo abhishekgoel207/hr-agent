@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { InstructionCard } from "../instructions/instruction";
 import { MAX_MESSAGE_LENGTH, MAX_MESSAGES, MAX_REPLY_LENGTH } from "./limits";
+import type { ActivityLine } from "../waiting/activity-line";
 import type { OnboardingRecord } from "./missing-details";
 
 const chat = z
@@ -27,7 +28,7 @@ export type ChatMessage = z.infer<typeof chat>[number];
 export type AgentUpdate =
   | { type: "step"; text: string }
   /** Read from the database after a tool used this person. */
-  | { type: "record"; record: OnboardingRecord }
+  | { type: "record"; record: OnboardingRecord; activity: ActivityLine[] }
   /** What was saved and what to check come from our code, not from what the LLM says. */
   | { type: "reply"; text: string; saved: string[]; pleaseCheck: string[]; cards: InstructionCard[] }
   | { type: "failed"; reason: string };

@@ -1,11 +1,12 @@
 import "server-only";
 import { tool } from "ai";
 import { z } from "zod";
+import { findChangeComment } from "../db/actions";
 import { findLatestLetter } from "../db/letters";
 import { findEmployees } from "../db/employee-record";
-import { googleDocLink } from "../links";
 import { longDate } from "../today";
 import { describePay } from "../pay";
+import { approvalQuestion, createApprovalTools } from "./approval-tools";
 import { changesInput, detailNames, readChanges, type Changes } from "./changes";
 import { draftQuestion, isConfirmed, nameQuestion } from "./confirmations";
 import { createInstructionTools } from "./instruction-tools";
@@ -66,6 +67,7 @@ export function createTools(request: AgentRequest, report: Report) {
         runTool(report, "Saving details", () => update(request, report, input)),
     }),
     ...createLetterTools(request, report),
+    ...createApprovalTools(request, report),
     ...createPolicyTools(request, report),
     ...createInstructionTools(request, report),
   };
@@ -88,7 +90,16 @@ async function find(request: AgentRequest, search: string) {
 async function read(request: AgentRequest, report: Report, employeeId: string) {
   const saved = await readById(employeeId);
   if (!saved) return { problem: NOBODY };
-  return describeRecord(await showRecord(request, report, saved));
+  const record = await showRecord(request, report, saved);
+  const latest = await findLatestLetter(saved.id);
+  const isDraft = latest?.status === "draft" && saved.status === "draft";
+  // The agent now offers to ask for approval, so that question counts as open.
+  if (isDraft) isConfirmed(approvalQuestion(latest.id), request.id, false);
+  const comment = isDraft ? await findChangeComment(latest.id) : null;
+  return {
+    ...describeRecord(record),
+    ...(comment && { managerAskedForChanges: `About version ${latest?.versionNo}: ${comment}` }),
+  };
 }
 
 function canDraft({ missing, status }: OnboardingRecord): boolean {
@@ -159,7 +170,7 @@ function describeRecord({ pay, startDate, acceptBy, letter, ...record }: Onboard
     letter: letter && {
       version: letter.versionNo,
       status: letter.status,
-      link: googleDocLink(letter.driveFileId),
+      link: letter.link,
       givenByManager: letter.givenByManager,
       policyText: letter.policies,
       pleaseCheck: letter.pleaseCheck,
@@ -167,7 +178,9 @@ function describeRecord({ pay, startDate, acceptBy, letter, ...record }: Onboard
     canBeChanged:
       record.status === "draft"
         ? "yes"
-        : `No. Only a draft can be changed, and this person's status is ${record.status}. Tell the manager so, and don't offer to save anything.`,
+        : record.status === "pending_approval"
+          ? "No. A request is waiting for the manager's button. Tell them to press Ask for changes, Decline or Suggest something else under Waiting for you first."
+          : `No. Only a draft can be changed, and this person's status is ${record.status}. Tell the manager so, and don't offer to save anything.`,
     pay: pay && describePay(pay),
     startDate: startDate && longDate(startDate),
     acceptBy: acceptBy && longDate(acceptBy),

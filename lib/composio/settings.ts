@@ -16,7 +16,9 @@ export type SettingName =
   | "DRIVE_TEMPLATES_FOLDER_ID"
   | "HR_MAILBOX_EMAIL"
   | "MANAGER_EMAIL"
-  | "TEST_EMAIL";
+  | "MANAGER_NAME"
+  | "TEST_EMAIL"
+  | "TEST_RECIPIENTS";
 
 /** What the app needs to send the test email. */
 export const sendingSettings: SettingName[] = [
@@ -43,6 +45,16 @@ export const letterSettings: SettingName[] = [
   "COMPOSIO_USER_ID",
   "COMPOSIO_DRIVE_ACCOUNT_ID",
   "DRIVE_DRAFTS_FOLDER_ID",
+];
+
+/** What the app needs to have letters approved, and to email candidates and the manager. */
+export const approvalSettings: SettingName[] = [
+  ...letterSettings,
+  "DRIVE_FINAL_FOLDER_ID",
+  "COMPOSIO_GMAIL_ACCOUNT_ID",
+  "HR_MAILBOX_EMAIL",
+  "MANAGER_EMAIL",
+  "APP_URL",
 ];
 
 /** What the app needs to keep an uploaded document in Drive. */

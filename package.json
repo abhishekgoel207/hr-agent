@@ -12,6 +12,7 @@
     "lint": "eslint",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
+    "manager:create": "tsx scripts/create-manager.ts",
     "db:studio": "drizzle-kit studio",
     "context:create": "tsx scripts/context-create.ts",
     "context:migrate": "drizzle-kit migrate --config=drizzle.context.config.ts",
